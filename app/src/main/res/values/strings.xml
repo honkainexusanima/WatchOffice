@@ -93,4 +93,17 @@
 
     <!-- 演示追加功能 -->
     <string name="slide_bg">背景</string>
+
+    <!-- v1.2.0 追加功能 -->
+    <string name="ul_color">下划线色</string>
+    <string name="freeze_row">冻结行</string>
+    <string name="freeze_col">冻结列</string>
+    <string name="cell_clear">清除格</string>
+    <string name="cell_cleared">已清除当前单元格</string>
+    <string name="freeze_state">%1$s</string>
+    <string name="slide_layout">版式</string>
+    <string name="layout_title_body">标题+正文</string>
+    <string name="layout_title_only">仅标题</string>
+    <string name="layout_body_only">仅正文</string>
+    <string name="slide_notes">备注</string>
 </resources>
