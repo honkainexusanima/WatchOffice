@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <Button
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_panel"
+            android:text="@string/back"
+            android:textColor="@color/text_light"
+            android:textSize="11sp"
+            android:minHeight="0dp"
+            android:minWidth="0dp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/word"
+            android:textColor="@color/text_light"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnOpen"
+            android:layout_width="44dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_panel"
+            android:text="@string/open"
+            android:textColor="@color/text_light"
+            android:textSize="11sp"
+            android:minHeight="0dp"
+            android:minWidth="0dp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="44dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_doc"
+            android:text="@string/save"
+            android:textColor="@color/text_light"
+            android:textSize="11sp"
+            android:minHeight="0dp"
+            android:minWidth="0dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_sub"
+        android:textSize="10sp"
+        android:layout_marginBottom="4dp" />
+
+    <EditText
+        android:id="@+id/editBody"
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:background="@drawable/bg_panel"
+        android:textColor="@color/text_light"
+        android:textSize="14sp"
+        android:gravity="top|start"
+        android:padding="10dp"
+        android:scrollbars="vertical"
+        android:inputType="textMultiLine|textCapSentences"
+        android:hint="输入文字内容" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginTop="6dp">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnBold" style="@style/ToolBtn" android:text="@string/bold" />
+            <Button android:id="@+id/btnItalic" style="@style/ToolBtn" android:text="@string/italic" />
+            <Button android:id="@+id/btnUnderline" style="@style/ToolBtn" android:text="@string/underline" />
+            <Button android:id="@+id/btnSizeDec" style="@style/ToolBtn" android:text="@string/size_dec" />
+            <Button android:id="@+id/btnSizeInc" style="@style/ToolBtn" android:text="@string/size_inc" />
+            <Button android:id="@+id/btnAlign" style="@style/ToolBtn" android:text="@string/align" />
+            <Button android:id="@+id/btnUndo" style="@style/ToolBtn" android:text="@string/undo" />
+            <Button android:id="@+id/btnRedo" style="@style/ToolBtn" android:text="@string/redo" />
+            <Button android:id="@+id/btnFind" style="@style/ToolBtn" android:text="@string/find" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</LinearLayout>

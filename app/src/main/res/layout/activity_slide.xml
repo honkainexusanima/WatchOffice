@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <Button
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_panel"
+            android:text="@string/back"
+            android:textColor="@color/text_light"
+            android:textSize="11sp"
+            android:minHeight="0dp"
+            android:minWidth="0dp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/ppt"
+            android:textColor="@color/text_light"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnOpen"
+            android:layout_width="44dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_panel"
+            android:text="@string/open"
+            android:textColor="@color/text_light"
+            android:textSize="11sp"
+            android:minHeight="0dp"
+            android:minWidth="0dp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="44dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_slide"
+            android:text="@string/save"
+            android:textColor="@color/text_light"
+            android:textSize="11sp"
+            android:minHeight="0dp"
+            android:minWidth="0dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <Button
+            android:id="@+id/btnPrev"
+            android:layout_width="44dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_panel"
+            android:text="@string/prev"
+            android:textColor="@color/text_light"
+            android:textSize="10sp"
+            android:minHeight="0dp"
+            android:minWidth="0dp" />
+
+        <TextView
+            android:id="@+id/txtCounter"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="@color/accent_orange"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnNext"
+            android:layout_width="44dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_panel"
+            android:text="@string/next"
+            android:textColor="@color/text_light"
+            android:textSize="10sp"
+            android:minHeight="0dp"
+            android:minWidth="0dp" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/editTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_panel"
+        android:textColor="@color/text_light"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:padding="10dp"
+        android:minLines="1"
+        android:inputType="textCapSentences"
+        android:hint="幻灯片标题"
+        android:layout_marginBottom="6dp" />
+
+    <EditText
+        android:id="@+id/editBody"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:background="@drawable/bg_panel"
+        android:textColor="@color/text_light"
+        android:textSize="13sp"
+        android:gravity="top|start"
+        android:padding="10dp"
+        android:scrollbars="vertical"
+        android:inputType="textMultiLine|textCapSentences"
+        android:hint="幻灯片正文" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginTop="6dp">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnAdd" style="@style/ToolBtn" android:text="@string/slide_add" />
+            <Button android:id="@+id/btnCopy" style="@style/ToolBtn" android:text="@string/slide_copy" />
+            <Button android:id="@+id/btnDel" style="@style/ToolBtn" android:text="@string/slide_del" />
+            <Button android:id="@+id/btnUp" style="@style/ToolBtn" android:text="@string/slide_up" />
+            <Button android:id="@+id/btnDown" style="@style/ToolBtn" android:text="@string/slide_down" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</LinearLayout>
