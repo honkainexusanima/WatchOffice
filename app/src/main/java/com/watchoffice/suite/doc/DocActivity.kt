@@ -48,6 +48,7 @@ class DocActivity : Activity() {
     private var ulColor = "#FFFFFF"
     private var scaleIdx = 1 // 0 75% 1 100% 2 125%
     private var spacingIdx = 1 // 0 紧凑 1 标准 2 宽松
+    private var shadow = false
     private var fileName: String? = null
 
     private val undoStack = ArrayDeque<String>()
@@ -102,6 +103,11 @@ class DocActivity : Activity() {
         findViewById<Button>(R.id.btnClearFmt).setOnClickListener { clearFormat() }
         findViewById<Button>(R.id.btnScale).setOnClickListener { cycleScale() }
         findViewById<Button>(R.id.btnSpacing).setOnClickListener { cycleSpacing() }
+        findViewById<Button>(R.id.btnShadow).setOnClickListener {
+            shadow = !shadow
+            Toast.makeText(this, if (shadow) R.string.shadow_on else R.string.shadow_off, Toast.LENGTH_SHORT).show()
+            applyStyle()
+        }
 
         body.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -185,6 +191,7 @@ class DocActivity : Activity() {
 
         body.setTextColor(Color.parseColor(textColor))
         body.highlightColor = Color.parseColor(highlight)
+        if (shadow) tp.setShadowLayer(4f, 1f, 1f, Color.parseColor("#80000000")) else tp.clearShadowLayer()
     }
 
     private fun stripPrefix(line: String): String {
@@ -210,7 +217,7 @@ class DocActivity : Activity() {
         bold = false; italic = false; underline = false; strike = false
         script = 0; align = 0; fontSize = 14; lineMult = 1.0f; indentDp = 0
         bullet = false; number = false
-        textColor = "#FFFFFF"; highlight = "#00000000"; ulColor = "#FFFFFF"; scaleIdx = 1; spacingIdx = 1
+        textColor = "#FFFFFF"; highlight = "#00000000"; ulColor = "#FFFFFF"; scaleIdx = 1; spacingIdx = 1; shadow = false
         applyList()
         applyStyle()
         Toast.makeText(this, R.string.fmt_cleared, Toast.LENGTH_SHORT).show()
@@ -482,6 +489,7 @@ class DocActivity : Activity() {
             put("ulColor", ulColor)
             put("scaleIdx", scaleIdx)
             put("spacingIdx", spacingIdx)
+            put("shadow", shadow)
         }
         Store.saveJson(this, "doc", name, json)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -514,6 +522,7 @@ class DocActivity : Activity() {
                 ulColor = json.optString("ulColor", "#FFFFFF")
                 scaleIdx = json.optInt("scaleIdx", 1)
                 spacingIdx = json.optInt("spacingIdx", 1)
+                shadow = json.optBoolean("shadow", false)
                 undoStack.clear()
                 redoStack.clear()
                 applyStyle()
