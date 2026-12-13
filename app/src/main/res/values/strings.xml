@@ -106,4 +106,15 @@
     <string name="layout_title_only">仅标题</string>
     <string name="layout_body_only">仅正文</string>
     <string name="slide_notes">备注</string>
+
+    <!-- v1.3.0 追加功能 -->
+    <string name="select_all">全选</string>
+    <string name="clear_fmt">清除格式</string>
+    <string name="fmt_cleared">已清除格式</string>
+    <string name="valign_top">顶对齐</string>
+    <string name="valign_middle">垂直居中</string>
+    <string name="valign_bottom">底对齐</string>
+    <string name="valign">竖排对齐</string>
+    <string name="recalc">重算</string>
+    <string name="recalc_done">已全部重算</string>
 </resources>

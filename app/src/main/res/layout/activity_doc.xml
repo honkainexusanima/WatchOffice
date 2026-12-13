@@ -113,6 +113,8 @@
             <Button android:id="@+id/btnColor" style="@style/ToolBtn" android:text="@string/text_color" />
             <Button android:id="@+id/btnHighlight" style="@style/ToolBtn" android:text="@string/highlight" />
             <Button android:id="@+id/btnULColor" style="@style/ToolBtn" android:text="@string/ul_color" />
+            <Button android:id="@+id/btnSelectAll" style="@style/ToolBtn" android:text="@string/select_all" />
+            <Button android:id="@+id/btnClearFmt" style="@style/ToolBtn" android:text="@string/clear_fmt" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>

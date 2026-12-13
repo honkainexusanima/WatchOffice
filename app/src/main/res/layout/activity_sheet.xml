@@ -132,6 +132,8 @@
             <Button android:id="@+id/btnFreezeRow" style="@style/ToolBtn" android:text="@string/freeze_row" />
             <Button android:id="@+id/btnFreezeCol" style="@style/ToolBtn" android:text="@string/freeze_col" />
             <Button android:id="@+id/btnCellClear" style="@style/ToolBtn" android:text="@string/cell_clear" />
+            <Button android:id="@+id/btnVAlign" style="@style/ToolBtn" android:text="@string/valign" />
+            <Button android:id="@+id/btnRecalc" style="@style/ToolBtn" android:text="@string/recalc" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>
