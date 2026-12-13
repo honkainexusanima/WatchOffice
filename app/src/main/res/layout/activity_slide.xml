@@ -170,6 +170,7 @@
             <Button android:id="@+id/btnLayout" style="@style/ToolBtn" android:text="@string/slide_layout" />
             <Button android:id="@+id/btnHide" style="@style/ToolBtn" android:text="@string/slide_hide" />
             <Button android:id="@+id/btnBgAll" style="@style/ToolBtn" android:text="@string/bg_all" />
+            <Button android:id="@+id/btnShadow" style="@style/ToolBtn" android:text="@string/text_shadow" />
             <Button android:id="@+id/btnAdd" style="@style/ToolBtn" android:text="@string/slide_add" />
             <Button android:id="@+id/btnCopy" style="@style/ToolBtn" android:text="@string/slide_copy" />
             <Button android:id="@+id/btnDel" style="@style/ToolBtn" android:text="@string/slide_del" />
