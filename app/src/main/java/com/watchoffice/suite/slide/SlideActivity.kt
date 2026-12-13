@@ -44,7 +44,8 @@ class SlideActivity : Activity() {
         var titleSize: Int = 15,
         var bodyLine: Float = 1.0f,
         var titleI: Boolean = false,
-        var script: Int = 0
+        var script: Int = 0,
+        var hidden: Boolean = false
     )
 
     private lateinit var editTitle: EditText
@@ -99,6 +100,8 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnNumber).setOnClickListener { toggleNumber() }
         findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
         findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
+        findViewById<Button>(R.id.btnHide).setOnClickListener { toggleHide() }
+        findViewById<Button>(R.id.btnBgAll).setOnClickListener { applyBgAll() }
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -123,7 +126,7 @@ class SlideActivity : Activity() {
         editTitle.setText(slide.title)
         editBody.setText(slide.body)
         editNotes.setText(slide.notes)
-        counter.text = "${current + 1}/${deck.size}"
+        counter.text = "${current + 1}/${deck.size}" + if (deck[current].hidden) "（隐藏）" else ""
         applyLayout()
         applyStyle()
     }
@@ -145,6 +148,20 @@ class SlideActivity : Activity() {
         }
         Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
         applyLayout()
+    }
+
+    private fun toggleHide() {
+        val s = deck[current]
+        s.hidden = !s.hidden
+        Toast.makeText(this, if (s.hidden) R.string.slide_hidden_on else R.string.slide_hidden_off, Toast.LENGTH_SHORT).show()
+        render()
+    }
+
+    private fun applyBgAll() {
+        val bg = deck[current].bg
+        deck.forEach { it.bg = bg }
+        applyStyle()
+        Toast.makeText(this, R.string.bg_all_done, Toast.LENGTH_SHORT).show()
     }
 
     private fun cycleBodyLine() {
@@ -205,11 +222,15 @@ class SlideActivity : Activity() {
     }
 
     private fun prev() {
-        if (current > 0) { current--; render() }
+        var i = current
+        do { i-- } while (i >= 0 && deck[i].hidden)
+        if (i >= 0) { current = i; render() }
     }
 
     private fun next() {
-        if (current < deck.size - 1) { current++; render() }
+        var i = current
+        do { i++ } while (i < deck.size && deck[i].hidden)
+        if (i < deck.size) { current = i; render() }
     }
 
     private fun add() {
@@ -220,7 +241,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.number, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.script))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.number, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.script, src.hidden))
         current++
         render()
     }
@@ -381,6 +402,7 @@ class SlideActivity : Activity() {
                 put("bodyLine", s.bodyLine.toDouble())
                 put("titleI", s.titleI)
                 put("script", s.script)
+                put("hidden", s.hidden)
             })
         }
         val json = JSONObject().put("slides", arr)
@@ -422,7 +444,8 @@ class SlideActivity : Activity() {
                         o.optInt("titleSize", 15),
                         o.optDouble("bodyLine", 1.0).toFloat(),
                         o.optBoolean("titleI", false),
-                        o.optInt("script", 0)
+                        o.optInt("script", 0),
+                        o.optBoolean("hidden", false)
                     ))
                 }
                 if (deck.isEmpty()) deck.add(Slide("", ""))
