@@ -2,11 +2,15 @@ package com.watchoffice.suite.slide
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import com.watchoffice.suite.R
@@ -15,11 +19,21 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 演示（PPT）编辑：多幻灯片管理，标题 / 正文录入，新增 / 复制 / 删除 / 前后排序，翻页浏览，本地保存打开。
+ * 演示（PPT）编辑：多幻灯片管理，标题 / 正文录入，正文加粗 / 斜体 / 下划线 / 字号 / 对齐、
+ * 背景颜色，新增 / 复制 / 删除 / 前后排序，翻页浏览，本地保存打开。
  */
 class SlideActivity : Activity() {
 
-    private data class Slide(var title: String, var body: String)
+    private data class Slide(
+        var title: String,
+        var body: String,
+        var b: Boolean = false,
+        var i: Boolean = false,
+        var u: Boolean = false,
+        var size: Int = 13,
+        var align: Int = 0,
+        var bg: String = "#1C2128"
+    )
 
     private lateinit var editTitle: EditText
     private lateinit var editBody: EditText
@@ -28,6 +42,8 @@ class SlideActivity : Activity() {
     private val deck = mutableListOf<Slide>()
     private var current = 0
     private var fileName: String? = null
+
+    private val bgColors = listOf("#1C2128", "#262C35", "#2D7DDD", "#2EAD6B", "#F2A21B", "#E5534B")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +65,13 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnDel).setOnClickListener { delete() }
         findViewById<Button>(R.id.btnUp).setOnClickListener { move(-1) }
         findViewById<Button>(R.id.btnDown).setOnClickListener { move(1) }
+        findViewById<Button>(R.id.btnBold).setOnClickListener { deck[current].b = !deck[current].b; applyStyle() }
+        findViewById<Button>(R.id.btnItalic).setOnClickListener { deck[current].i = !deck[current].i; applyStyle() }
+        findViewById<Button>(R.id.btnUnderline).setOnClickListener { deck[current].u = !deck[current].u; applyStyle() }
+        findViewById<Button>(R.id.btnSizeDec).setOnClickListener { deck[current].size = (deck[current].size - 1).coerceIn(10, 22); applyStyle() }
+        findViewById<Button>(R.id.btnSizeInc).setOnClickListener { deck[current].size = (deck[current].size + 1).coerceIn(10, 22); applyStyle() }
+        findViewById<Button>(R.id.btnAlign).setOnClickListener { deck[current].align = (deck[current].align + 1) % 3; applyStyle() }
+        findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -71,6 +94,28 @@ class SlideActivity : Activity() {
         editTitle.setText(slide.title)
         editBody.setText(slide.body)
         counter.text = "${current + 1}/${deck.size}"
+        applyStyle()
+    }
+
+    private fun applyStyle() {
+        val s = deck[current]
+        val style = when {
+            s.b && s.i -> Typeface.BOLD_ITALIC
+            s.b -> Typeface.BOLD
+            s.i -> Typeface.ITALIC
+            else -> Typeface.NORMAL
+        }
+        editBody.typeface = Typeface.create("sans-serif", style)
+        editBody.paint.isUnderlineText = s.u
+        editBody.setTextSize(s.size.toFloat())
+        editBody.gravity = when (s.align) {
+            1 -> Gravity.CENTER_HORIZONTAL or Gravity.TOP
+            2 -> Gravity.END or Gravity.TOP
+            else -> Gravity.START or Gravity.TOP
+        }
+        val bgc = try { Color.parseColor(s.bg) } catch (e: Exception) { Color.parseColor("#1C2128") }
+        editBody.setBackgroundColor(bgc)
+        editTitle.setBackgroundColor(bgc)
     }
 
     private fun prev() {
@@ -89,7 +134,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.size, src.align, src.bg))
         current++
         render()
     }
@@ -114,12 +159,28 @@ class SlideActivity : Activity() {
         render()
     }
 
+    private fun pickBg() {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(16, 16, 16, 16) }
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.slide_bg).setView(row)
+            .setNegativeButton(android.R.string.cancel, null).create()
+        val density = resources.displayMetrics.density
+        bgColors.forEach { hex ->
+            val btn = Button(this).apply {
+                text = ""
+                setBackgroundColor(Color.parseColor(hex))
+                val lp = LinearLayout.LayoutParams((44 * density).toInt(), (44 * density).toInt())
+                lp.rightMargin = (10 * density).toInt()
+                layoutParams = lp
+                setOnClickListener { deck[current].bg = hex; dialog.dismiss(); applyStyle() }
+            }
+            row.addView(btn)
+        }
+        dialog.show()
+    }
+
     private fun save() {
         val existing = fileName
-        if (existing != null) {
-            writeDeck(existing)
-            return
-        }
+        if (existing != null) { writeDeck(existing); return }
         val input = EditText(this).apply {
             hint = getString(R.string.file_name_hint)
             setText("未命名演示")
@@ -139,10 +200,16 @@ class SlideActivity : Activity() {
 
     private fun writeDeck(name: String) {
         val arr = JSONArray()
-        deck.forEach {
+        deck.forEach { s ->
             arr.put(JSONObject().apply {
-                put("title", it.title)
-                put("body", it.body)
+                put("title", s.title)
+                put("body", s.body)
+                put("b", s.b)
+                put("i", s.i)
+                put("u", s.u)
+                put("size", s.size)
+                put("align", s.align)
+                put("bg", s.bg)
             })
         }
         val json = JSONObject().put("slides", arr)
@@ -152,10 +219,7 @@ class SlideActivity : Activity() {
 
     private fun open() {
         val files = Store.list(this, "slide")
-        if (files.isEmpty()) {
-            Toast.makeText(this, R.string.no_file, Toast.LENGTH_SHORT).show()
-            return
-        }
+        if (files.isEmpty()) { Toast.makeText(this, R.string.no_file, Toast.LENGTH_SHORT).show(); return }
         val names = files.map { it.nameWithoutExtension }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(R.string.open)
@@ -167,7 +231,16 @@ class SlideActivity : Activity() {
                 val arr = json.optJSONArray("slides") ?: JSONArray()
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
-                    deck.add(Slide(o.optString("title", ""), o.optString("body", "")))
+                    deck.add(Slide(
+                        o.optString("title", ""),
+                        o.optString("body", ""),
+                        o.optBoolean("b", false),
+                        o.optBoolean("i", false),
+                        o.optBoolean("u", false),
+                        o.optInt("size", 13),
+                        o.optInt("align", 0),
+                        o.optString("bg", "#1C2128")
+                    ))
                 }
                 if (deck.isEmpty()) deck.add(Slide("", ""))
                 current = 0
