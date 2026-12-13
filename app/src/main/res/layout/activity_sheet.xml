@@ -133,6 +133,11 @@
             <Button android:id="@+id/btnFreezeCol" style="@style/ToolBtn" android:text="@string/freeze_col" />
             <Button android:id="@+id/btnCellClear" style="@style/ToolBtn" android:text="@string/cell_clear" />
             <Button android:id="@+id/btnVAlign" style="@style/ToolBtn" android:text="@string/valign" />
+            <Button android:id="@+id/btnHAlign" style="@style/ToolBtn" android:text="@string/halign" />
+            <Button android:id="@+id/btnFind" style="@style/ToolBtn" android:text="@string/sheet_find" />
+            <Button android:id="@+id/btnHideRow" style="@style/ToolBtn" android:text="@string/hide_row" />
+            <Button android:id="@+id/btnHideCol" style="@style/ToolBtn" android:text="@string/hide_col" />
+            <Button android:id="@+id/btnShowAll" style="@style/ToolBtn" android:text="@string/show_all" />
             <Button android:id="@+id/btnRecalc" style="@style/ToolBtn" android:text="@string/recalc" />
         </LinearLayout>
     </HorizontalScrollView>

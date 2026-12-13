@@ -117,4 +117,16 @@
     <string name="valign">竖排对齐</string>
     <string name="recalc">重算</string>
     <string name="recalc_done">已全部重算</string>
+
+    <!-- v1.4.0 追加功能 -->
+    <string name="halign">横排对齐</string>
+    <string name="halign_left">左对齐</string>
+    <string name="halign_center">居中</string>
+    <string name="halign_right">右对齐</string>
+    <string name="sheet_find">查找</string>
+    <string name="hide_row">藏行</string>
+    <string name="hide_col">藏列</string>
+    <string name="show_all">全显</string>
+    <string name="cell_find_hit">定位到 %1$s</string>
+    <string name="sheet_replace_done">已替换 %1$d 格</string>
 </resources>
