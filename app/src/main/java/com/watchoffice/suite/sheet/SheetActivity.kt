@@ -48,6 +48,10 @@ class SheetActivity : Activity() {
     private var freezeCol = false
     /** 单元格垂直对齐：0 顶部 1 居中 2 底部。 */
     private var vAlign = 0
+    /** 单元格水平对齐：0 左 1 居中 2 右。 */
+    private var hAlign = 0
+    /** 被筛选 / 隐藏的列号。 */
+    private val hiddenCols = HashSet<Int>()
     /** 单元格内部剪贴板。 */
     private var copiedCell: String? = null
     private var cutMode = false
@@ -87,6 +91,17 @@ class SheetActivity : Activity() {
         findViewById<Button>(R.id.btnFreezeCol).setOnClickListener { freezeCol = !freezeCol; toastFreeze(getString(R.string.freeze_col), freezeCol) }
         findViewById<Button>(R.id.btnCellClear).setOnClickListener { clearCell() }
         findViewById<Button>(R.id.btnVAlign).setOnClickListener { cycleVAlign() }
+        findViewById<Button>(R.id.btnHAlign).setOnClickListener { cycleHAlign() }
+        findViewById<Button>(R.id.btnFind).setOnClickListener { findReplace() }
+        findViewById<Button>(R.id.btnHideRow).setOnClickListener {
+            hiddenRows.add(selR); refresh(); Toast.makeText(this, R.string.hide_row, Toast.LENGTH_SHORT).show()
+        }
+        findViewById<Button>(R.id.btnHideCol).setOnClickListener {
+            hiddenCols.add(selC); refresh(); Toast.makeText(this, R.string.hide_col, Toast.LENGTH_SHORT).show()
+        }
+        findViewById<Button>(R.id.btnShowAll).setOnClickListener {
+            hiddenRows.clear(); hiddenCols.clear(); refresh(); Toast.makeText(this, R.string.show_all, Toast.LENGTH_SHORT).show()
+        }
         findViewById<Button>(R.id.btnRecalc).setOnClickListener { refresh(); Toast.makeText(this, R.string.recalc_done, Toast.LENGTH_SHORT).show() }
 
         editCell.addTextChangedListener(object : TextWatcher {
@@ -205,7 +220,9 @@ class SheetActivity : Activity() {
         grid.removeAllViews()
         val header = TableRow(this)
         header.addView(headerCell(""))
-        for (c in 0 until cols) header.addView(headerCell(colLetter(c)))
+        for (c in 0 until cols) {
+            if (!hiddenCols.contains(c)) header.addView(headerCell(colLetter(c)))
+        }
         grid.addView(header)
 
         for (r in 0 until rows) {
@@ -213,14 +230,16 @@ class SheetActivity : Activity() {
             val row = TableRow(this)
             row.addView(headerCell((r + 1).toString()))
             val vG = when (vAlign) { 1 -> Gravity.CENTER; 2 -> Gravity.BOTTOM; else -> Gravity.TOP }
+            val hG = when (hAlign) { 1 -> Gravity.CENTER; 2 -> Gravity.END; else -> Gravity.START }
             for (c in 0 until cols) {
+                if (hiddenCols.contains(c)) continue
                 val btn = Button(this)
                 btn.text = displayCell(r, c)
                 btn.textSize = 11f
                 btn.minHeight = 0
                 btn.minWidth = 0
                 btn.setPadding(6, 4, 6, 4)
-                btn.gravity = vG or Gravity.START
+                btn.gravity = vG or hG
                 val bg = cellColor[key(r, c)]
                 val locked = (freezeRow && r == 0) || (freezeCol && c == 0)
                 when {
@@ -414,6 +433,66 @@ class SheetActivity : Activity() {
         refresh()
     }
 
+    private fun cycleHAlign() {
+        hAlign = (hAlign + 1) % 3
+        val label = when (hAlign) { 1 -> R.string.halign_center; 2 -> R.string.halign_right; else -> R.string.halign_left }
+        Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
+        refresh()
+    }
+
+    private fun findReplace() {
+        val qIn = EditText(this).apply {
+            hint = getString(R.string.find_hint)
+            setTextColor(resources.getColor(R.color.text_light))
+        }
+        val rIn = EditText(this).apply {
+            hint = getString(R.string.replace_hint)
+            setTextColor(resources.getColor(R.color.text_light))
+        }
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16, 16, 16, 16)
+            addView(qIn)
+            addView(rIn)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.sheet_find)
+            .setView(col)
+            .setPositiveButton(R.string.sheet_find) { _, _ -> locate(qIn.text.toString()) }
+            .setNeutralButton(R.string.btn_replace_all) { _, _ -> replaceAll(qIn.text.toString(), rIn.text.toString()) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun locate(q: String) {
+        if (q.isEmpty()) return
+        for (r in 0 until rows) {
+            if (hiddenRows.contains(r)) continue
+            for (c in 0 until cols) {
+                if (hiddenCols.contains(c)) continue
+                if (rawAt(r, c).contains(q)) {
+                    select(r, c)
+                    Toast.makeText(this, getString(R.string.cell_find_hit, ref(r, c)), Toast.LENGTH_SHORT).show()
+                    return
+                }
+            }
+        }
+        Toast.makeText(this, R.string.find_miss, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun replaceAll(q: String, rep: String) {
+        if (q.isEmpty()) return
+        var n = 0
+        for (r in 0 until rows) for (c in 0 until cols) {
+            if (!isCovered(r, c) && cells[r][c].contains(q)) {
+                cells[r][c] = cells[r][c].replace(q, rep)
+                n++
+            }
+        }
+        refresh()
+        Toast.makeText(this, getString(R.string.sheet_replace_done, n), Toast.LENGTH_SHORT).show()
+    }
+
     private fun clearCell() {
         if (!isCovered(selR, selC)) cells[selR][selC] = ""
         editCell.setText("")
@@ -444,7 +523,7 @@ class SheetActivity : Activity() {
     private fun writeSheet(name: String) {
         val csv = cells.joinToString("\n") { row ->
             row.joinToString(",") { v ->
-                if (v.contains(",") || v.contains("\"") || v.contains("\n"))
+                if (v.contains(",") || v.contains("\"\") || v.contains("\n"))
                     "\"" + v.replace("\"", "\"\"") + "\"" else v
             }
         }
@@ -454,6 +533,8 @@ class SheetActivity : Activity() {
         cellColor.forEach { (k, v) -> colorObj.put(k, v) }
         val hiddenArr = JSONArray()
         hiddenRows.forEach { hiddenArr.put(it) }
+        val hiddenColArr = JSONArray()
+        hiddenCols.forEach { hiddenColArr.put(it) }
         val json = JSONObject().apply {
             put("cols", cols)
             put("rows", rows)
@@ -461,9 +542,11 @@ class SheetActivity : Activity() {
             put("formats", fmtObj)
             put("colors", colorObj)
             put("hidden", hiddenArr)
+            put("hiddenCols", hiddenColArr)
             put("freezeRow", freezeRow)
             put("freezeCol", freezeCol)
             put("vAlign", vAlign)
+            put("hAlign", hAlign)
         }
         Store.saveJson(this, "sheet", name, json)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -482,7 +565,7 @@ class SheetActivity : Activity() {
                 cols = json.optInt("cols", 6)
                 rows = json.optInt("rows", 10)
                 loadedCsv(json.optString("csv", ""))
-                cellFmt.clear(); cellColor.clear(); hiddenRows.clear()
+                cellFmt.clear(); cellColor.clear(); hiddenRows.clear(); hiddenCols.clear()
                 json.optJSONObject("formats")?.let { o ->
                     o.keys().forEach { k -> cellFmt[k] = o.optInt(k, 0) }
                 }
@@ -492,10 +575,14 @@ class SheetActivity : Activity() {
                 json.optJSONArray("hidden")?.let { arr ->
                     for (i in 0 until arr.length()) hiddenRows.add(arr.optInt(i))
                 }
+                json.optJSONArray("hiddenCols")?.let { arr ->
+                    for (i in 0 until arr.length()) hiddenCols.add(arr.optInt(i))
+                }
                 merged.clear()
                 freezeRow = json.optBoolean("freezeRow", false)
                 freezeCol = json.optBoolean("freezeCol", false)
                 vAlign = json.optInt("vAlign", 0)
+                hAlign = json.optInt("hAlign", 0)
                 copiedCell = null; cutMode = false
                 select(0, 0)
             }
