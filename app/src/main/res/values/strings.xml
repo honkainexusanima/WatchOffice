@@ -1,1 +1,135 @@
-/home/user/Doubao/chats/38460225744525314/WatchOffice/app/src/main/res/values/strings.xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">手表办公</string>
+    <string name="word">文字</string>
+    <string name="excel">表格</string>
+    <string name="ppt">演示</string>
+    <string name="update">检查更新</string>
+    <string name="save">保存</string>
+    <string name="open">打开</string>
+    <string name="back">返回</string>
+    <string name="new_doc">新建</string>
+    <string name="bold">B</string>
+    <string name="italic">I</string>
+    <string name="underline">U</string>
+    <string name="align">对齐</string>
+    <string name="undo">撤销</string>
+    <string name="redo">重做</string>
+    <string name="find">查找</string>
+    <string name="size_dec">A-</string>
+    <string name="size_inc">A+</string>
+    <string name="row_add">插行</string>
+    <string name="row_del">删行</string>
+    <string name="col_add">插列</string>
+    <string name="col_del">删列</string>
+    <string name="merge">合并</string>
+    <string name="split">拆分</string>
+    <string name="sort_up">升序</string>
+    <string name="sort_down">降序</string>
+    <string name="slide_add">新增页</string>
+    <string name="slide_copy">复制页</string>
+    <string name="slide_del">删除页</string>
+    <string name="slide_up">上移</string>
+    <string name="slide_down">下移</string>
+    <string name="prev">上一张</string>
+    <string name="next">下一张</string>
+    <string name="msg_already_latest">已是最新版本</string>
+    <string name="dialog_new_version">发现新版本</string>
+    <string name="btn_download">去下载</string>
+    <string name="btn_later">稍后</string>
+    <string name="saved">已保存</string>
+    <string name="no_file">暂无文件</string>
+    <string name="file_name_hint">文件名</string>
+    <string name="find_hint">输入查找内容</string>
+    <string name="word_count">字数：%1$d</string>
+    <string name="find_hit">命中 %1$d 处</string>
+    <string name="find_miss">未找到内容</string>
+    <string name="merge_no_right">右侧无相邻单元格</string>
+    <string name="merge_done">已合并</string>
+    <string name="split_none">当前未合并</string>
+    <string name="split_done">已拆分</string>
+    <string name="slide_del_last">至少保留一页</string>
+
+    <!-- 文字追加功能 -->
+    <string name="strike">删除线</string>
+    <string name="script">上下标</string>
+    <string name="line_space">行距</string>
+    <string name="indent_dec">缩进-</string>
+    <string name="indent_inc">缩进+</string>
+    <string name="bullet">项目符号</string>
+    <string name="number">编号</string>
+    <string name="symbol">插入符号</string>
+    <string name="replace">替换</string>
+    <string name="copy">复制</string>
+    <string name="cut">剪切</string>
+    <string name="paste">粘贴</string>
+    <string name="text_color">字体颜色</string>
+    <string name="highlight">高亮</string>
+    <string name="replace_hint">替换为</string>
+    <string name="replace_done">已替换 %1$d 处</string>
+    <string name="btn_replace_first">替换首个</string>
+    <string name="btn_replace_all">全部替换</string>
+    <string name="script_normal">普通</string>
+    <string name="script_super">上标</string>
+    <string name="script_sub">下标</string>
+    <string name="line_one">单倍行距</string>
+    <string name="line_one_half">1.5 倍行距</string>
+    <string name="line_two">2 倍行距</string>
+
+    <!-- 表格追加功能 -->
+    <string name="cell_copy">复制格</string>
+    <string name="cell_cut">剪切格</string>
+    <string name="cell_paste">粘贴格</string>
+    <string name="filter">筛选</string>
+    <string name="filter_clear">清筛</string>
+    <string name="cell_fmt">格式</string>
+    <string name="cell_fill">填充</string>
+    <string name="filter_hint">输入筛选关键词（按当前列）</string>
+    <string name="filter_done">已隐藏 %1$d 行</string>
+    <string name="fmt_normal">常规</string>
+    <string name="fmt_percent">百分比</string>
+    <string name="fmt_currency">货币</string>
+    <string name="clipboard_empty">剪贴板为空</string>
+
+    <!-- 演示追加功能 -->
+    <string name="slide_bg">背景</string>
+
+    <!-- v1.2.0 追加功能 -->
+    <string name="ul_color">下划线色</string>
+    <string name="freeze_row">冻结行</string>
+    <string name="freeze_col">冻结列</string>
+    <string name="cell_clear">清除格</string>
+    <string name="cell_cleared">已清除当前单元格</string>
+    <string name="freeze_state">%1$s</string>
+    <string name="slide_layout">版式</string>
+    <string name="layout_title_body">标题+正文</string>
+    <string name="layout_title_only">仅标题</string>
+    <string name="layout_body_only">仅正文</string>
+    <string name="slide_notes">备注</string>
+
+    <!-- v1.3.0 追加功能 -->
+    <string name="select_all">全选</string>
+    <string name="clear_fmt">清除格式</string>
+    <string name="fmt_cleared">已清除格式</string>
+    <string name="valign_top">顶对齐</string>
+    <string name="valign_middle">垂直居中</string>
+    <string name="valign_bottom">底对齐</string>
+    <string name="valign">竖排对齐</string>
+    <string name="recalc">重算</string>
+    <string name="recalc_done">已全部重算</string>
+
+    <!-- v1.4.0 追加功能 -->
+    <string name="halign">横排对齐</string>
+    <string name="halign_left">左对齐</string>
+    <string name="halign_center">居中</string>
+    <string name="halign_right">右对齐</string>
+    <string name="sheet_find">查找</string>
+    <string name="hide_row">藏行</string>
+    <string name="hide_col">藏列</string>
+    <string name="show_all">全显</string>
+    <string name="cell_find_hit">定位到 %1$s</string>
+    <string name="sheet_replace_done">已替换 %1$d 格</string>
+
+    <!-- v1.5.0 追加功能 -->
+    <string name="title_color">标题色</string>
+</resources>
