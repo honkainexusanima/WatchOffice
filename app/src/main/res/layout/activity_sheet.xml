@@ -129,6 +129,9 @@
             <Button android:id="@+id/btnFilterClear" style="@style/ToolBtn" android:text="@string/filter_clear" />
             <Button android:id="@+id/btnCellFmt" style="@style/ToolBtn" android:text="@string/cell_fmt" />
             <Button android:id="@+id/btnCellFill" style="@style/ToolBtn" android:text="@string/cell_fill" />
+            <Button android:id="@+id/btnFreezeRow" style="@style/ToolBtn" android:text="@string/freeze_row" />
+            <Button android:id="@+id/btnFreezeCol" style="@style/ToolBtn" android:text="@string/freeze_col" />
+            <Button android:id="@+id/btnCellClear" style="@style/ToolBtn" android:text="@string/cell_clear" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>
