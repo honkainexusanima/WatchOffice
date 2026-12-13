@@ -56,7 +56,7 @@ class DocActivity : Activity() {
 
     private val textColors = listOf("#FFFFFF", "#E5534B", "#2D7DDD", "#2EAD6B", "#F2C94C", "#9AA1A9")
     private val highlightColors = listOf("#00000000", "#F2C94C", "#2EAD6B", "#2D7DDD", "#F2A21B", "#E5534B")
-    private val symbols = listOf("•", "§", "¶", "©", "★", "☆", "→", "✓", "✗", "?", "%", "@", "#")
+    private val symbols = listOf("•", "§", "¶", "©", "®", "★", "☆", "●", "○", "→", "←", "↑", "↓", "✓", "✗", "≤", "≥", "≠", "±", "×", "÷", "∞", "?", "%", "@", "#")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
