@@ -87,6 +87,8 @@ class DocActivity : Activity() {
         findViewById<Button>(R.id.btnColor).setOnClickListener { pickTextColor() }
         findViewById<Button>(R.id.btnHighlight).setOnClickListener { pickHighlight() }
         findViewById<Button>(R.id.btnULColor).setOnClickListener { pickUlColor() }
+        findViewById<Button>(R.id.btnSelectAll).setOnClickListener { body.selectAll() }
+        findViewById<Button>(R.id.btnClearFmt).setOnClickListener { clearFormat() }
 
         body.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -173,6 +175,16 @@ class DocActivity : Activity() {
             }
         }
         body.setText(rebuilt.joinToString("\n"))
+    }
+
+    private fun clearFormat() {
+        bold = false; italic = false; underline = false; strike = false
+        script = 0; align = 0; fontSize = 14; lineMult = 1.0f; indentDp = 0
+        bullet = false; number = false
+        textColor = "#FFFFFF"; highlight = "#00000000"; ulColor = "#FFFFFF"
+        applyList()
+        applyStyle()
+        Toast.makeText(this, R.string.fmt_cleared, Toast.LENGTH_SHORT).show()
     }
 
     private fun updateCount() {
