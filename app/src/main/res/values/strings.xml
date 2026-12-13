@@ -132,4 +132,16 @@
 
     <!-- v1.5.0 追加功能 -->
     <string name="title_color">标题色</string>
+
+    <!-- v1.6.0 追加功能 -->
+    <string name="date_time">日期时间</string>
+    <string name="stats">统计</string>
+    <string name="stat_chars_nospace">字符(不计空格)：%1$d</string>
+    <string name="stat_chars_space">字符(含空格)：%1$d</string>
+    <string name="stat_paragraphs">段落：%1$d</string>
+    <string name="stat_lines">行数：%1$d</string>
+    <string name="fmt_thousands">千位分隔</string>
+    <string name="title_bold">标题粗</string>
+    <string name="title_size_dec">T-</string>
+    <string name="title_size_inc">T+</string>
 </resources>
