@@ -157,6 +157,7 @@
             <Button android:id="@+id/btnSizeInc" style="@style/ToolBtn" android:text="@string/size_inc" />
             <Button android:id="@+id/btnAlign" style="@style/ToolBtn" android:text="@string/align" />
             <Button android:id="@+id/btnColor" style="@style/ToolBtn" android:text="@string/text_color" />
+            <Button android:id="@+id/btnTitleColor" style="@style/ToolBtn" android:text="@string/title_color" />
             <Button android:id="@+id/btnBullet" style="@style/ToolBtn" android:text="@string/bullet" />
             <Button android:id="@+id/btnBg" style="@style/ToolBtn" android:text="@string/slide_bg" />
             <Button android:id="@+id/btnLayout" style="@style/ToolBtn" android:text="@string/slide_layout" />
