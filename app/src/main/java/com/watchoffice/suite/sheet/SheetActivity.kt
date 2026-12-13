@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -45,6 +46,8 @@ class SheetActivity : Activity() {
     /** 冻结首行 / 首列（锁定显示）。 */
     private var freezeRow = false
     private var freezeCol = false
+    /** 单元格垂直对齐：0 顶部 1 居中 2 底部。 */
+    private var vAlign = 0
     /** 单元格内部剪贴板。 */
     private var copiedCell: String? = null
     private var cutMode = false
@@ -83,6 +86,8 @@ class SheetActivity : Activity() {
         findViewById<Button>(R.id.btnFreezeRow).setOnClickListener { freezeRow = !freezeRow; toastFreeze(getString(R.string.freeze_row), freezeRow) }
         findViewById<Button>(R.id.btnFreezeCol).setOnClickListener { freezeCol = !freezeCol; toastFreeze(getString(R.string.freeze_col), freezeCol) }
         findViewById<Button>(R.id.btnCellClear).setOnClickListener { clearCell() }
+        findViewById<Button>(R.id.btnVAlign).setOnClickListener { cycleVAlign() }
+        findViewById<Button>(R.id.btnRecalc).setOnClickListener { refresh(); Toast.makeText(this, R.string.recalc_done, Toast.LENGTH_SHORT).show() }
 
         editCell.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -207,6 +212,7 @@ class SheetActivity : Activity() {
             if (hiddenRows.contains(r)) continue
             val row = TableRow(this)
             row.addView(headerCell((r + 1).toString()))
+            val vG = when (vAlign) { 1 -> Gravity.CENTER; 2 -> Gravity.BOTTOM; else -> Gravity.TOP }
             for (c in 0 until cols) {
                 val btn = Button(this)
                 btn.text = displayCell(r, c)
@@ -214,6 +220,7 @@ class SheetActivity : Activity() {
                 btn.minHeight = 0
                 btn.minWidth = 0
                 btn.setPadding(6, 4, 6, 4)
+                btn.gravity = vG or Gravity.START
                 val bg = cellColor[key(r, c)]
                 val locked = (freezeRow && r == 0) || (freezeCol && c == 0)
                 when {
@@ -400,6 +407,13 @@ class SheetActivity : Activity() {
         refresh()
     }
 
+    private fun cycleVAlign() {
+        vAlign = (vAlign + 1) % 3
+        val label = when (vAlign) { 1 -> R.string.valign_middle; 2 -> R.string.valign_bottom; else -> R.string.valign_top }
+        Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
+        refresh()
+    }
+
     private fun clearCell() {
         if (!isCovered(selR, selC)) cells[selR][selC] = ""
         editCell.setText("")
@@ -449,6 +463,7 @@ class SheetActivity : Activity() {
             put("hidden", hiddenArr)
             put("freezeRow", freezeRow)
             put("freezeCol", freezeCol)
+            put("vAlign", vAlign)
         }
         Store.saveJson(this, "sheet", name, json)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -480,6 +495,7 @@ class SheetActivity : Activity() {
                 merged.clear()
                 freezeRow = json.optBoolean("freezeRow", false)
                 freezeCol = json.optBoolean("freezeCol", false)
+                vAlign = json.optInt("vAlign", 0)
                 copiedCell = null; cutMode = false
                 select(0, 0)
             }
