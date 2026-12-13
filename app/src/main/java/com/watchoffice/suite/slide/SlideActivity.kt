@@ -45,7 +45,8 @@ class SlideActivity : Activity() {
         var bodyLine: Float = 1.0f,
         var titleI: Boolean = false,
         var script: Int = 0,
-        var hidden: Boolean = false
+        var hidden: Boolean = false,
+        var shadow: Boolean = false
     )
 
     private lateinit var editTitle: EditText
@@ -102,6 +103,11 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
         findViewById<Button>(R.id.btnHide).setOnClickListener { toggleHide() }
         findViewById<Button>(R.id.btnBgAll).setOnClickListener { applyBgAll() }
+        findViewById<Button>(R.id.btnShadow).setOnClickListener {
+            deck[current].shadow = !deck[current].shadow
+            Toast.makeText(this, if (deck[current].shadow) R.string.shadow_on else R.string.shadow_off, Toast.LENGTH_SHORT).show()
+            applyStyle()
+        }
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -197,6 +203,7 @@ class SlideActivity : Activity() {
         editBody.paint.isStrikeThruText = s.strike
         editBody.setTextSize(s.size.toFloat())
         editBody.setLineSpacing(0f, s.bodyLine)
+        if (s.shadow) editBody.paint.setShadowLayer(4f, 1f, 1f, Color.parseColor("#80000000")) else editBody.paint.clearShadowLayer()
         val shift = (s.size * resources.displayMetrics.density / 2).toInt()
         editBody.paint.baselineShift = when (s.script) { 1 -> -shift; 2 -> shift; else -> 0 }
         editBody.setTextColor(try { Color.parseColor(s.textColor) } catch (e: Exception) { Color.WHITE })
@@ -241,7 +248,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.number, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.script, src.hidden))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.number, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.script, src.hidden, src.shadow))
         current++
         render()
     }
@@ -403,6 +410,7 @@ class SlideActivity : Activity() {
                 put("titleI", s.titleI)
                 put("script", s.script)
                 put("hidden", s.hidden)
+                put("shadow", s.shadow)
             })
         }
         val json = JSONObject().put("slides", arr)
@@ -445,7 +453,8 @@ class SlideActivity : Activity() {
                         o.optDouble("bodyLine", 1.0).toFloat(),
                         o.optBoolean("titleI", false),
                         o.optInt("script", 0),
-                        o.optBoolean("hidden", false)
+                        o.optBoolean("hidden", false),
+                        o.optBoolean("shadow", false)
                     ))
                 }
                 if (deck.isEmpty()) deck.add(Slide("", ""))
