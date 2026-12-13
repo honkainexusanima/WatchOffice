@@ -40,7 +40,9 @@ class SlideActivity : Activity() {
         var titleColor: String = "#FFFFFF",
         var bullet: Boolean = false,
         var titleB: Boolean = false,
-        var titleSize: Int = 15
+        var titleSize: Int = 15,
+        var bodyLine: Float = 1.0f,
+        var titleI: Boolean = false
     )
 
     private lateinit var editTitle: EditText
@@ -88,6 +90,8 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnTitleBold).setOnClickListener { deck[current].titleB = !deck[current].titleB; applyStyle() }
         findViewById<Button>(R.id.btnTitleSizeDec).setOnClickListener { deck[current].titleSize = (deck[current].titleSize - 1).coerceIn(12, 22); applyStyle() }
         findViewById<Button>(R.id.btnTitleSizeInc).setOnClickListener { deck[current].titleSize = (deck[current].titleSize + 1).coerceIn(12, 22); applyStyle() }
+        findViewById<Button>(R.id.btnBodyLine).setOnClickListener { cycleBodyLine() }
+        findViewById<Button>(R.id.btnTitleItalic).setOnClickListener { deck[current].titleI = !deck[current].titleI; applyStyle() }
         findViewById<Button>(R.id.btnBullet).setOnClickListener { toggleBullet() }
         findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
         findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
@@ -139,6 +143,18 @@ class SlideActivity : Activity() {
         applyLayout()
     }
 
+    private fun cycleBodyLine() {
+        val s = deck[current]
+        s.bodyLine = when (s.bodyLine) {
+            1.0f -> 1.5f
+            1.5f -> 2.0f
+            else -> 1.0f
+        }
+        val label = when (s.bodyLine) { 1.5f -> R.string.line_one_half; 2.0f -> R.string.line_two; else -> R.string.line_one }
+        Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
+        applyStyle()
+    }
+
     private fun applyStyle() {
         val s = deck[current]
         val style = when {
@@ -151,6 +167,7 @@ class SlideActivity : Activity() {
         editBody.paint.isUnderlineText = s.u
         editBody.paint.isStrikeThruText = s.strike
         editBody.setTextSize(s.size.toFloat())
+        editBody.setLineSpacing(0f, s.bodyLine)
         editBody.setTextColor(try { Color.parseColor(s.textColor) } catch (e: Exception) { Color.WHITE })
         val g = when (s.align) {
             1 -> Gravity.CENTER_HORIZONTAL or Gravity.TOP
@@ -159,7 +176,12 @@ class SlideActivity : Activity() {
         }
         editBody.gravity = g
         editTitle.gravity = g
-        val tStyle = if (s.titleB) Typeface.BOLD else Typeface.NORMAL
+        val tStyle = when {
+            s.titleB && s.titleI -> Typeface.BOLD_ITALIC
+            s.titleB -> Typeface.BOLD
+            s.titleI -> Typeface.ITALIC
+            else -> Typeface.NORMAL
+        }
         editTitle.typeface = Typeface.create("sans-serif", tStyle)
         editTitle.setTextSize(s.titleSize.toFloat())
         editTitle.setTextColor(try { Color.parseColor(s.titleColor) } catch (e: Exception) { Color.WHITE })
@@ -184,7 +206,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.titleB, src.titleSize))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.titleB, src.titleSize, src.bodyLine, src.titleI))
         current++
         render()
     }
@@ -322,6 +344,8 @@ class SlideActivity : Activity() {
                 put("bullet", s.bullet)
                 put("titleB", s.titleB)
                 put("titleSize", s.titleSize)
+                put("bodyLine", s.bodyLine.toDouble())
+                put("titleI", s.titleI)
             })
         }
         val json = JSONObject().put("slides", arr)
@@ -359,7 +383,9 @@ class SlideActivity : Activity() {
                         o.optString("titleColor", "#FFFFFF"),
                         o.optBoolean("bullet", false),
                         o.optBoolean("titleB", false),
-                        o.optInt("titleSize", 15)
+                        o.optInt("titleSize", 15),
+                        o.optDouble("bodyLine", 1.0).toFloat(),
+                        o.optBoolean("titleI", false)
                     ))
                 }
                 if (deck.isEmpty()) deck.add(Slide("", ""))
