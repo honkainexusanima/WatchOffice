@@ -30,11 +30,14 @@ class SlideActivity : Activity() {
         var b: Boolean = false,
         var i: Boolean = false,
         var u: Boolean = false,
+        var strike: Boolean = false,
         var size: Int = 13,
         var align: Int = 0,
         var bg: String = "#1C2128",
         var layout: Int = 0,
-        var notes: String = ""
+        var notes: String = "",
+        var textColor: String = "#FFFFFF",
+        var bullet: Boolean = false
     )
 
     private lateinit var editTitle: EditText
@@ -47,6 +50,7 @@ class SlideActivity : Activity() {
     private var fileName: String? = null
 
     private val bgColors = listOf("#1C2128", "#262C35", "#2D7DDD", "#2EAD6B", "#F2A21B", "#E5534B")
+    private val textColors = listOf("#FFFFFF", "#E5534B", "#2D7DDD", "#2EAD6B", "#F2C94C", "#9AA1A9")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +79,9 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnSizeDec).setOnClickListener { deck[current].size = (deck[current].size - 1).coerceIn(10, 22); applyStyle() }
         findViewById<Button>(R.id.btnSizeInc).setOnClickListener { deck[current].size = (deck[current].size + 1).coerceIn(10, 22); applyStyle() }
         findViewById<Button>(R.id.btnAlign).setOnClickListener { deck[current].align = (deck[current].align + 1) % 3; applyStyle() }
+        findViewById<Button>(R.id.btnStrike).setOnClickListener { deck[current].strike = !deck[current].strike; applyStyle() }
+        findViewById<Button>(R.id.btnColor).setOnClickListener { pickColor() }
+        findViewById<Button>(R.id.btnBullet).setOnClickListener { toggleBullet() }
         findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
         findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
 
@@ -135,7 +142,9 @@ class SlideActivity : Activity() {
         }
         editBody.typeface = Typeface.create("sans-serif", style)
         editBody.paint.isUnderlineText = s.u
+        editBody.paint.isStrikeThruText = s.strike
         editBody.setTextSize(s.size.toFloat())
+        editBody.setTextColor(try { Color.parseColor(s.textColor) } catch (e: Exception) { Color.WHITE })
         editBody.gravity = when (s.align) {
             1 -> Gravity.CENTER_HORIZONTAL or Gravity.TOP
             2 -> Gravity.END or Gravity.TOP
@@ -162,7 +171,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.size, src.align, src.bg, src.layout, src.notes))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.bullet))
         current++
         render()
     }
@@ -206,6 +215,38 @@ class SlideActivity : Activity() {
         dialog.show()
     }
 
+    private fun pickColor() {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(16, 16, 16, 16)
+        }
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.text_color).setView(row)
+            .setNegativeButton(android.R.string.cancel, null).create()
+        val density = resources.displayMetrics.density
+        textColors.forEach { hex ->
+            val btn = Button(this).apply {
+                text = ""
+                setBackgroundColor(Color.parseColor(hex))
+                val lp = LinearLayout.LayoutParams((44 * density).toInt(), (44 * density).toInt())
+                lp.rightMargin = (10 * density).toInt()
+                layoutParams = lp
+                setOnClickListener { deck[current].textColor = hex; dialog.dismiss(); applyStyle() }
+            }
+            row.addView(btn)
+        }
+        dialog.show()
+    }
+
+    private fun toggleBullet() {
+        val s = deck[current]
+        s.bullet = !s.bullet
+        val lines = s.body.split("\n").map { it.removePrefix("• ") }
+        s.body = if (s.bullet)
+            lines.joinToString("\n") { if (it.isEmpty()) it else "• $it" }
+        else lines.joinToString("\n")
+        editBody.setText(s.body)
+    }
+
     private fun save() {
         val existing = fileName
         if (existing != null) { writeDeck(existing); return }
@@ -235,11 +276,14 @@ class SlideActivity : Activity() {
                 put("b", s.b)
                 put("i", s.i)
                 put("u", s.u)
+                put("strike", s.strike)
                 put("size", s.size)
                 put("align", s.align)
                 put("bg", s.bg)
                 put("layout", s.layout)
                 put("notes", s.notes)
+                put("textColor", s.textColor)
+                put("bullet", s.bullet)
             })
         }
         val json = JSONObject().put("slides", arr)
@@ -267,11 +311,14 @@ class SlideActivity : Activity() {
                         o.optBoolean("b", false),
                         o.optBoolean("i", false),
                         o.optBoolean("u", false),
+                        o.optBoolean("strike", false),
                         o.optInt("size", 13),
                         o.optInt("align", 0),
                         o.optString("bg", "#1C2128"),
                         o.optInt("layout", 0),
-                        o.optString("notes", "")
+                        o.optString("notes", ""),
+                        o.optString("textColor", "#FFFFFF"),
+                        o.optBoolean("bullet", false)
                     ))
                 }
                 if (deck.isEmpty()) deck.add(Slide("", ""))
