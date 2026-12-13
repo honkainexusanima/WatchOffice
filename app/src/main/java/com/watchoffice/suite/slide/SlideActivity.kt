@@ -39,6 +39,7 @@ class SlideActivity : Activity() {
         var textColor: String = "#FFFFFF",
         var titleColor: String = "#FFFFFF",
         var bullet: Boolean = false,
+        var number: Boolean = false,
         var titleB: Boolean = false,
         var titleSize: Int = 15,
         var bodyLine: Float = 1.0f,
@@ -95,6 +96,7 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnTitleItalic).setOnClickListener { deck[current].titleI = !deck[current].titleI; applyStyle() }
         findViewById<Button>(R.id.btnScript).setOnClickListener { cycleScript() }
         findViewById<Button>(R.id.btnBullet).setOnClickListener { toggleBullet() }
+        findViewById<Button>(R.id.btnNumber).setOnClickListener { toggleNumber() }
         findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
         findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
 
@@ -218,7 +220,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.script))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.number, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.script))
         current++
         render()
     }
@@ -306,12 +308,31 @@ class SlideActivity : Activity() {
         dialog.show()
     }
 
+    private fun stripListPrefix(line: String): String {
+        var l = line
+        if (l.startsWith("• ")) l = l.removePrefix("• ")
+        Regex("^\\d+\\. ").find(l)?.let { l = l.removeRange(it.range) }
+        return l
+    }
+
     private fun toggleBullet() {
         val s = deck[current]
         s.bullet = !s.bullet
-        val lines = s.body.split("\n").map { it.removePrefix("• ") }
+        if (s.bullet) s.number = false
+        val lines = s.body.split("\n").map { stripListPrefix(it) }
         s.body = if (s.bullet)
             lines.joinToString("\n") { if (it.isEmpty()) it else "• $it" }
+        else lines.joinToString("\n")
+        editBody.setText(s.body)
+    }
+
+    private fun toggleNumber() {
+        val s = deck[current]
+        s.number = !s.number
+        if (s.number) s.bullet = false
+        val lines = s.body.split("\n").map { stripListPrefix(it) }
+        s.body = if (s.number)
+            lines.mapIndexed { i, l -> if (l.isEmpty()) l else "${i + 1}. $l" }.joinToString("\n")
         else lines.joinToString("\n")
         editBody.setText(s.body)
     }
@@ -354,6 +375,7 @@ class SlideActivity : Activity() {
                 put("textColor", s.textColor)
                 put("titleColor", s.titleColor)
                 put("bullet", s.bullet)
+                put("number", s.number)
                 put("titleB", s.titleB)
                 put("titleSize", s.titleSize)
                 put("bodyLine", s.bodyLine.toDouble())
@@ -395,6 +417,7 @@ class SlideActivity : Activity() {
                         o.optString("textColor", "#FFFFFF"),
                         o.optString("titleColor", "#FFFFFF"),
                         o.optBoolean("bullet", false),
+                        o.optBoolean("number", false),
                         o.optBoolean("titleB", false),
                         o.optInt("titleSize", 15),
                         o.optDouble("bodyLine", 1.0).toFloat(),
