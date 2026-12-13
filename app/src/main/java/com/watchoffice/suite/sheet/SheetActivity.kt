@@ -20,7 +20,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 表格（Excel）编辑：网格录入、插入/删除行列、合并/拆分、区域公式（SUM/AVERAGE/MAX/MIN/COUNT）
+ * 表格（Excel）编辑：网格录入、插入/删除行列、合并/拆分、区域公式（SUM/AVERAGE/MAX/MIN/COUNT/COUNTA/PRODUCT）
  * 与单值函数（ABS/INT/SQRT/SIGN/LEN/ROUND/EVEN/ODD/ISODD/PI/MOD）、升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
  */
 class SheetActivity : Activity() {
@@ -231,7 +231,7 @@ class SheetActivity : Activity() {
         }
 
         // 区域公式：SUM(A1:B2) 等
-        val m = Regex("(?i)(SUM|AVERAGE|MAX|MIN|COUNT)\\(([A-Z]+)(\\d+):([A-Z]+)(\\d+)\\)").matchEntire(body)
+        val m = Regex("(?i)(SUM|AVERAGE|MAX|MIN|COUNT|PRODUCT|COUNTA)\\(([A-Z]+)(\\d+):([A-Z]+)(\\d+)\\)").matchEntire(body)
             ?: return "ERR"
         val func = m.groupValues[1].uppercase()
         val c1 = colToIndex(m.groupValues[2])
@@ -239,13 +239,18 @@ class SheetActivity : Activity() {
         val c2 = colToIndex(m.groupValues[4])
         val r2 = m.groupValues[5].toInt() - 1
         val values = ArrayList<Double>()
+        var nonEmpty = 0
         for (r in r1..r2) for (c in c1..c2) {
             if (r in 0 until rows && c in 0 until cols) {
-                cells[r][c].trim().toDoubleOrNull()?.let { values.add(it) }
+                val cell = cells[r][c].trim()
+                if (cell.isNotEmpty()) nonEmpty++
+                cell.toDoubleOrNull()?.let { values.add(it) }
             }
         }
         return when (func) {
             "COUNT" -> values.size.toString()
+            "COUNTA" -> nonEmpty.toString()
+            "PRODUCT" -> if (values.isEmpty()) "0" else formatNum(values.reduce { a, b -> a * b })
             "SUM" -> formatNum(values.sum())
             "AVERAGE" -> if (values.isEmpty()) "" else formatNum(values.sum() / values.size)
             "MAX" -> if (values.isEmpty()) "" else formatNum(values.maxOrNull()!!)
