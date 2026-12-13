@@ -11,8 +11,8 @@ android {
         applicationId = "com.watchoffice.suite"
         minSdk = 21
         targetSdk = 33
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.5.0"
         resConfigs "zh-rCN", "en"
     }
 
@@ -45,7 +45,6 @@ android {
     kotlinOptions {
         jvmTarget = '1.8'
     }
-
     lint {
         abortOnError false
         checkReleaseBuilds false
