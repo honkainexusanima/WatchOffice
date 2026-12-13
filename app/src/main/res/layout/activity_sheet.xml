@@ -139,6 +139,9 @@
             <Button android:id="@+id/btnHideCol" style="@style/ToolBtn" android:text="@string/hide_col" />
             <Button android:id="@+id/btnShowAll" style="@style/ToolBtn" android:text="@string/show_all" />
             <Button android:id="@+id/btnRecalc" style="@style/ToolBtn" android:text="@string/recalc" />
+            <Button android:id="@+id/btnDedup" style="@style/ToolBtn" android:text="@string/dedup" />
+            <Button android:id="@+id/btnGrid" style="@style/ToolBtn" android:text="@string/grid" />
+            <Button android:id="@+id/btnTranspose" style="@style/ToolBtn" android:text="@string/transpose" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>
