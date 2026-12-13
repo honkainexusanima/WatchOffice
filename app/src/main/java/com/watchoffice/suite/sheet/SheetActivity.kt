@@ -20,8 +20,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 表格（Excel）编辑：网格录入、插入/删除行列、合并/拆分、常用公式（SUM/AVERAGE/MAX/MIN/COUNT）、
- * 升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
+ * 表格（Excel）编辑：网格录入、插入/删除行列、合并/拆分、区域公式（SUM/AVERAGE/MAX/MIN/COUNT）
+ * 与单值函数（ABS/INT/SQRT/SIGN/LEN）、升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
  */
 class SheetActivity : Activity() {
 
@@ -169,6 +169,27 @@ class SheetActivity : Activity() {
 
     private fun evalFormula(raw: String): String {
         val body = raw.removePrefix("=").trim()
+
+        // 单值函数：引用单个单元格，如 ABS(A1)、LEN(B2)
+        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
+        if (u != null) {
+            val f = u.groupValues[1].uppercase()
+            val rr = u.groupValues[3].toInt() - 1
+            val cc = colToIndex(u.groupValues[2])
+            if (rr !in 0 until rows || cc !in 0 until cols) return "ERR"
+            val refRaw = rawAt(rr, cc)
+            if (f == "LEN") return refRaw.length.toString()
+            val d = refRaw.trim().toDoubleOrNull() ?: return "ERR"
+            return when (f) {
+                "ABS" -> formatNum(kotlin.math.abs(d))
+                "INT" -> d.toInt().toString()
+                "SQRT" -> if (d < 0) "ERR" else formatNum(kotlin.math.sqrt(d))
+                "SIGN" -> when { d > 0 -> "1"; d < 0 -> "-1"; else -> "0" }
+                else -> "ERR"
+            }
+        }
+
+        // 区域公式：SUM(A1:B2) 等
         val m = Regex("(?i)(SUM|AVERAGE|MAX|MIN|COUNT)\\(([A-Z]+)(\\d+):([A-Z]+)(\\d+)\\)").matchEntire(body)
             ?: return "ERR"
         val func = m.groupValues[1].uppercase()
@@ -523,7 +544,7 @@ class SheetActivity : Activity() {
     private fun writeSheet(name: String) {
         val csv = cells.joinToString("\n") { row ->
             row.joinToString(",") { v ->
-                if (v.contains(",") || v.contains("\"\") || v.contains("\n"))
+                if (v.contains(",") || v.contains("\"") || v.contains("\n"))
                     "\"" + v.replace("\"", "\"\"") + "\"" else v
             }
         }
