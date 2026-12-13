@@ -217,7 +217,7 @@ class SheetActivity : Activity() {
         }
 
         // 单值函数：引用单个单元格，如 ABS(A1)、ROUND(B2)、SIN(A1)、NOT(B2)
-        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN|ROUND|EVEN|ODD|ISODD|SIN|COS|TAN|NOT)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
+        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN|ROUND|EVEN|ODD|ISODD|SIN|COS|TAN|NOT|EXP|LN|FACT|ACOS|ASIN|ATAN|SINH|COSH|TANH)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
         if (u != null) {
             val f = u.groupValues[1].uppercase()
             val rr = u.groupValues[3].toInt() - 1
@@ -246,6 +246,22 @@ class SheetActivity : Activity() {
                 "SIN" -> formatNum(kotlin.math.sin(d))
                 "COS" -> formatNum(kotlin.math.cos(d))
                 "TAN" -> formatNum(kotlin.math.tan(d))
+                "EXP" -> formatNum(kotlin.math.exp(d))
+                "LN" -> if (d <= 0) "ERR" else formatNum(kotlin.math.ln(d))
+                "FACT" -> {
+                    if (d < 0 || d != d.toLong().toDouble()) return "ERR"
+                    val n = d.toLong()
+                    if (n > 20) return "ERR"
+                    var f = 1L
+                    for (k in 2..n) f *= k
+                    f.toString()
+                }
+                "ACOS" -> if (d < -1 || d > 1) "ERR" else formatNum(kotlin.math.acos(d))
+                "ASIN" -> if (d < -1 || d > 1) "ERR" else formatNum(kotlin.math.asin(d))
+                "ATAN" -> formatNum(kotlin.math.atan(d))
+                "SINH" -> formatNum(kotlin.math.sinh(d))
+                "COSH" -> formatNum(kotlin.math.cosh(d))
+                "TANH" -> formatNum(kotlin.math.tanh(d))
                 "EVEN" -> {
                     val n = kotlin.math.abs(d)
                     val e = if (n % 2 == 0.0) n.toLong() else n.toLong() + 1
