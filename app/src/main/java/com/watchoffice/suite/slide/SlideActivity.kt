@@ -37,6 +37,7 @@ class SlideActivity : Activity() {
         var layout: Int = 0,
         var notes: String = "",
         var textColor: String = "#FFFFFF",
+        var titleColor: String = "#FFFFFF",
         var bullet: Boolean = false
     )
 
@@ -81,6 +82,7 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnAlign).setOnClickListener { deck[current].align = (deck[current].align + 1) % 3; applyStyle() }
         findViewById<Button>(R.id.btnStrike).setOnClickListener { deck[current].strike = !deck[current].strike; applyStyle() }
         findViewById<Button>(R.id.btnColor).setOnClickListener { pickColor() }
+        findViewById<Button>(R.id.btnTitleColor).setOnClickListener { pickTitleColor() }
         findViewById<Button>(R.id.btnBullet).setOnClickListener { toggleBullet() }
         findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
         findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
@@ -145,11 +147,14 @@ class SlideActivity : Activity() {
         editBody.paint.isStrikeThruText = s.strike
         editBody.setTextSize(s.size.toFloat())
         editBody.setTextColor(try { Color.parseColor(s.textColor) } catch (e: Exception) { Color.WHITE })
-        editBody.gravity = when (s.align) {
+        val g = when (s.align) {
             1 -> Gravity.CENTER_HORIZONTAL or Gravity.TOP
             2 -> Gravity.END or Gravity.TOP
             else -> Gravity.START or Gravity.TOP
         }
+        editBody.gravity = g
+        editTitle.gravity = g
+        editTitle.setTextColor(try { Color.parseColor(s.titleColor) } catch (e: Exception) { Color.WHITE })
         val bgc = try { Color.parseColor(s.bg) } catch (e: Exception) { Color.parseColor("#1C2128") }
         editBody.setBackgroundColor(bgc)
         editTitle.setBackgroundColor(bgc)
@@ -171,7 +176,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.bullet))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet))
         current++
         render()
     }
@@ -237,6 +242,28 @@ class SlideActivity : Activity() {
         dialog.show()
     }
 
+    private fun pickTitleColor() {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(16, 16, 16, 16)
+        }
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.title_color).setView(row)
+            .setNegativeButton(android.R.string.cancel, null).create()
+        val density = resources.displayMetrics.density
+        textColors.forEach { hex ->
+            val btn = Button(this).apply {
+                text = ""
+                setBackgroundColor(Color.parseColor(hex))
+                val lp = LinearLayout.LayoutParams((44 * density).toInt(), (44 * density).toInt())
+                lp.rightMargin = (10 * density).toInt()
+                layoutParams = lp
+                setOnClickListener { deck[current].titleColor = hex; dialog.dismiss(); applyStyle() }
+            }
+            row.addView(btn)
+        }
+        dialog.show()
+    }
+
     private fun toggleBullet() {
         val s = deck[current]
         s.bullet = !s.bullet
@@ -283,6 +310,7 @@ class SlideActivity : Activity() {
                 put("layout", s.layout)
                 put("notes", s.notes)
                 put("textColor", s.textColor)
+                put("titleColor", s.titleColor)
                 put("bullet", s.bullet)
             })
         }
@@ -318,6 +346,7 @@ class SlideActivity : Activity() {
                         o.optInt("layout", 0),
                         o.optString("notes", ""),
                         o.optString("textColor", "#FFFFFF"),
+                        o.optString("titleColor", "#FFFFFF"),
                         o.optBoolean("bullet", false)
                     ))
                 }
