@@ -144,4 +144,19 @@
     <string name="title_bold">标题粗</string>
     <string name="title_size_dec">T-</string>
     <string name="title_size_inc">T+</string>
+
+    <!-- v1.7.0 追加功能 -->
+    <string name="char_scale">缩放</string>
+    <string name="scale_75">75%</string>
+    <string name="scale_100">100%</string>
+    <string name="scale_125">125%</string>
+    <string name="dedup">去重</string>
+    <string name="dedup_done">已去除重复 %1$d 行</string>
+    <string name="grid">网格</string>
+    <string name="grid_on">网格：显示</string>
+    <string name="grid_off">网格：隐藏</string>
+    <string name="transpose">转置</string>
+    <string name="transpose_done">已转置行列</string>
+    <string name="body_line">行距</string>
+    <string name="title_italic">标题斜</string>
 </resources>
