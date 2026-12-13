@@ -103,6 +103,8 @@
             <Button android:id="@+id/btnBullet" style="@style/ToolBtn" android:text="@string/bullet" />
             <Button android:id="@+id/btnNumber" style="@style/ToolBtn" android:text="@string/number" />
             <Button android:id="@+id/btnSymbol" style="@style/ToolBtn" android:text="@string/symbol" />
+            <Button android:id="@+id/btnDateTime" style="@style/ToolBtn" android:text="@string/date_time" />
+            <Button android:id="@+id/btnStats" style="@style/ToolBtn" android:text="@string/stats" />
             <Button android:id="@+id/btnUndo" style="@style/ToolBtn" android:text="@string/undo" />
             <Button android:id="@+id/btnRedo" style="@style/ToolBtn" android:text="@string/redo" />
             <Button android:id="@+id/btnFind" style="@style/ToolBtn" android:text="@string/find" />
