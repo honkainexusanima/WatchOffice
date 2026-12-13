@@ -175,4 +175,9 @@
     <string name="slide_hidden_off">已显示本页</string>
     <string name="bg_all">背景全应用</string>
     <string name="bg_all_done">背景已应用到全部页</string>
+
+    <!-- v1.11.0 追加功能 -->
+    <string name="text_shadow">阴影</string>
+    <string name="shadow_on">已加阴影</string>
+    <string name="shadow_off">已去阴影</string>
 </resources>
