@@ -18,10 +18,13 @@ import com.watchoffice.suite.R
 import com.watchoffice.suite.store.Store
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 表格（Excel）编辑：网格录入、插入/删除行列、合并/拆分、区域公式（SUM/AVERAGE/MAX/MIN/COUNT/COUNTA/PRODUCT）
- * 与单值函数（ABS/INT/SQRT/SIGN/LEN/ROUND/EVEN/ODD/ISODD/SIN/COS/TAN/NOT/RAND/PI/MOD）、升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
+ * 与单值函数（ABS/INT/SQRT/SIGN/LEN/ROUND/EVEN/ODD/ISODD/SIN/COS/TAN/NOT/RAND/PI/MOD/TRUE/FALSE/NOW/TODAY/ROWS）、升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
  */
 class SheetActivity : Activity() {
 
@@ -183,6 +186,22 @@ class SheetActivity : Activity() {
         // 常量 PI()、RAND()
         if (body.equals("PI()", ignoreCase = true)) return kotlin.math.PI.toString()
         if (body.equals("RAND()", ignoreCase = true)) return formatNum(kotlin.random.Random.Default.nextDouble())
+
+        // 逻辑常量 TRUE()/FALSE()、系统日期 NOW()/TODAY()
+        if (body.equals("TRUE()", ignoreCase = true)) return "TRUE"
+        if (body.equals("FALSE()", ignoreCase = true)) return "FALSE"
+        if (body.equals("NOW()", ignoreCase = true))
+            return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
+        if (body.equals("TODAY()", ignoreCase = true))
+            return SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+
+        // 区域行数 ROWS(A1:B3)
+        val rowsF = Regex("(?i)ROWS\\(([A-Z]+)(\\d+):([A-Z]+)(\\d+)\\)").matchEntire(body)
+        if (rowsF != null) {
+            val r1 = rowsF.groupValues[2].toInt() - 1
+            val r2 = rowsF.groupValues[4].toInt() - 1
+            return (r2 - r1 + 1).coerceAtLeast(0).toString()
+        }
 
         // 两参数：MOD(a,b)
         val mod = Regex("(?i)MOD\\(([A-Z]+)(\\d+),([A-Z]+)(\\d+)\\)").matchEntire(body)
