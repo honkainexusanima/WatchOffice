@@ -42,6 +42,9 @@ class SheetActivity : Activity() {
     private val cellColor = HashMap<String, String>()
     /** 被筛选隐藏的行号。 */
     private val hiddenRows = HashSet<Int>()
+    /** 冻结首行 / 首列（锁定显示）。 */
+    private var freezeRow = false
+    private var freezeCol = false
     /** 单元格内部剪贴板。 */
     private var copiedCell: String? = null
     private var cutMode = false
@@ -77,6 +80,9 @@ class SheetActivity : Activity() {
         findViewById<Button>(R.id.btnFilterClear).setOnClickListener { clearFilter() }
         findViewById<Button>(R.id.btnCellFmt).setOnClickListener { cycleFmt() }
         findViewById<Button>(R.id.btnCellFill).setOnClickListener { pickFill() }
+        findViewById<Button>(R.id.btnFreezeRow).setOnClickListener { freezeRow = !freezeRow; toastFreeze(getString(R.string.freeze_row), freezeRow) }
+        findViewById<Button>(R.id.btnFreezeCol).setOnClickListener { freezeCol = !freezeCol; toastFreeze(getString(R.string.freeze_col), freezeCol) }
+        findViewById<Button>(R.id.btnCellClear).setOnClickListener { clearCell() }
 
         editCell.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -209,11 +215,14 @@ class SheetActivity : Activity() {
                 btn.minWidth = 0
                 btn.setPadding(6, 4, 6, 4)
                 val bg = cellColor[key(r, c)]
+                val locked = (freezeRow && r == 0) || (freezeCol && c == 0)
                 when {
                     bg != null -> btn.setBackgroundColor(Color.parseColor(bg))
                     r == selR && c == selC -> btn.setBackgroundResource(R.drawable.bg_sheet)
+                    locked -> btn.setBackgroundResource(R.drawable.bg_doc)
                     else -> btn.setBackgroundResource(R.drawable.bg_panel)
                 }
+                btn.setTypeface(if (locked) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT)
                 btn.setTextColor(resources.getColor(R.color.text_light))
                 btn.setOnClickListener { select(r, c) }
                 row.addView(btn)
@@ -386,6 +395,18 @@ class SheetActivity : Activity() {
         dialog.show()
     }
 
+    private fun toastFreeze(label: String, on: Boolean) {
+        Toast.makeText(this, "$label：" + if (on) "已锁定" else "已解锁", Toast.LENGTH_SHORT).show()
+        refresh()
+    }
+
+    private fun clearCell() {
+        if (!isCovered(selR, selC)) cells[selR][selC] = ""
+        editCell.setText("")
+        refresh()
+        Toast.makeText(this, R.string.cell_cleared, Toast.LENGTH_SHORT).show()
+    }
+
     private fun save() {
         val existing = fileName
         if (existing != null) { writeSheet(existing); return }
@@ -426,6 +447,8 @@ class SheetActivity : Activity() {
             put("formats", fmtObj)
             put("colors", colorObj)
             put("hidden", hiddenArr)
+            put("freezeRow", freezeRow)
+            put("freezeCol", freezeCol)
         }
         Store.saveJson(this, "sheet", name, json)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -455,6 +478,8 @@ class SheetActivity : Activity() {
                     for (i in 0 until arr.length()) hiddenRows.add(arr.optInt(i))
                 }
                 merged.clear()
+                freezeRow = json.optBoolean("freezeRow", false)
+                freezeCol = json.optBoolean("freezeCol", false)
                 copiedCell = null; cutMode = false
                 select(0, 0)
             }
