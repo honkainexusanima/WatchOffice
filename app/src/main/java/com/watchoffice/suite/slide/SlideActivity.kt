@@ -32,11 +32,14 @@ class SlideActivity : Activity() {
         var u: Boolean = false,
         var size: Int = 13,
         var align: Int = 0,
-        var bg: String = "#1C2128"
+        var bg: String = "#1C2128",
+        var layout: Int = 0,
+        var notes: String = ""
     )
 
     private lateinit var editTitle: EditText
     private lateinit var editBody: EditText
+    private lateinit var editNotes: EditText
     private lateinit var counter: TextView
 
     private val deck = mutableListOf<Slide>()
@@ -51,6 +54,7 @@ class SlideActivity : Activity() {
 
         editTitle = findViewById(R.id.editTitle)
         editBody = findViewById(R.id.editBody)
+        editNotes = findViewById(R.id.editNotes)
         counter = findViewById(R.id.txtCounter)
 
         deck.add(Slide("", ""))
@@ -72,6 +76,7 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnSizeInc).setOnClickListener { deck[current].size = (deck[current].size + 1).coerceIn(10, 22); applyStyle() }
         findViewById<Button>(R.id.btnAlign).setOnClickListener { deck[current].align = (deck[current].align + 1) % 3; applyStyle() }
         findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
+        findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -80,10 +85,12 @@ class SlideActivity : Activity() {
                 if (deck.isEmpty()) return
                 deck[current].title = editTitle.text.toString()
                 deck[current].body = editBody.text.toString()
+                deck[current].notes = editNotes.text.toString()
             }
         }
         editTitle.addTextChangedListener(watcher)
         editBody.addTextChangedListener(watcher)
+        editNotes.addTextChangedListener(watcher)
 
         render()
     }
@@ -93,8 +100,29 @@ class SlideActivity : Activity() {
         val slide = deck[current]
         editTitle.setText(slide.title)
         editBody.setText(slide.body)
+        editNotes.setText(slide.notes)
         counter.text = "${current + 1}/${deck.size}"
+        applyLayout()
         applyStyle()
+    }
+
+    private fun applyLayout() {
+        when (deck[current].layout) {
+            1 -> { editTitle.visibility = android.view.View.VISIBLE; editBody.visibility = android.view.View.GONE }
+            2 -> { editTitle.visibility = android.view.View.GONE; editBody.visibility = android.view.View.VISIBLE }
+            else -> { editTitle.visibility = android.view.View.VISIBLE; editBody.visibility = android.view.View.VISIBLE }
+        }
+    }
+
+    private fun cycleLayout() {
+        deck[current].layout = (deck[current].layout + 1) % 3
+        val label = when (deck[current].layout) {
+            1 -> R.string.layout_title_only
+            2 -> R.string.layout_body_only
+            else -> R.string.layout_title_body
+        }
+        Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
+        applyLayout()
     }
 
     private fun applyStyle() {
@@ -134,7 +162,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.size, src.align, src.bg))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.size, src.align, src.bg, src.layout, src.notes))
         current++
         render()
     }
@@ -210,6 +238,8 @@ class SlideActivity : Activity() {
                 put("size", s.size)
                 put("align", s.align)
                 put("bg", s.bg)
+                put("layout", s.layout)
+                put("notes", s.notes)
             })
         }
         val json = JSONObject().put("slides", arr)
@@ -239,7 +269,9 @@ class SlideActivity : Activity() {
                         o.optBoolean("u", false),
                         o.optInt("size", 13),
                         o.optInt("align", 0),
-                        o.optString("bg", "#1C2128")
+                        o.optString("bg", "#1C2128"),
+                        o.optInt("layout", 0),
+                        o.optString("notes", "")
                     ))
                 }
                 if (deck.isEmpty()) deck.add(Slide("", ""))
