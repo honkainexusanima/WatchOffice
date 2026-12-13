@@ -21,7 +21,7 @@ import org.json.JSONObject
 
 /**
  * 表格（Excel）编辑：网格录入、插入/删除行列、合并/拆分、区域公式（SUM/AVERAGE/MAX/MIN/COUNT）
- * 与单值函数（ABS/INT/SQRT/SIGN/LEN）、升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
+ * 与单值函数（ABS/INT/SQRT/SIGN/LEN/ROUND/EVEN/ODD/ISODD/PI/MOD）、升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
  */
 class SheetActivity : Activity() {
 
@@ -37,7 +37,7 @@ class SheetActivity : Activity() {
 
     /** 合并区：key "r,c" -> [spanRows, spanCols]，锚点保存内容。 */
     private val merged = HashMap<String, IntArray>()
-    /** 数字格式：key "r,c" -> 0 常规 1 百分比 2 货币。 */
+    /** 数字格式：key "r,c" -> 0 常规 1 百分比 2 货币 3 千位分隔。 */
     private val cellFmt = HashMap<String, Int>()
     /** 填充颜色：key "r,c" -> 颜色 hex。 */
     private val cellColor = HashMap<String, String>()
@@ -167,11 +167,32 @@ class SheetActivity : Activity() {
         return evalFormula(raw)
     }
 
+    private fun refDouble(r: Int, c: Int): Double? {
+        if (r !in 0 until rows || c !in 0 until cols) return null
+        return rawAt(r, c).trim().toDoubleOrNull()
+    }
+
     private fun evalFormula(raw: String): String {
         val body = raw.removePrefix("=").trim()
 
-        // 单值函数：引用单个单元格，如 ABS(A1)、LEN(B2)
-        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
+        // 常量 PI()
+        if (body.equals("PI()", ignoreCase = true)) return kotlin.math.PI.toString()
+
+        // 两参数：MOD(a,b)
+        val mod = Regex("(?i)MOD\\(([A-Z]+)(\\d+),([A-Z]+)(\\d+)\\)").matchEntire(body)
+        if (mod != null) {
+            val ar = mod.groupValues[2].toInt() - 1
+            val ac = colToIndex(mod.groupValues[1])
+            val br = mod.groupValues[5].toInt() - 1
+            val bc = colToIndex(mod.groupValues[4])
+            val a = refDouble(ar, ac) ?: return "ERR"
+            val b = refDouble(br, bc) ?: return "ERR"
+            if (b == 0.0) return "ERR"
+            return formatNum(a - b * kotlin.math.floor(a / b))
+        }
+
+        // 单值函数：引用单个单元格，如 ABS(A1)、ROUND(B2)
+        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN|ROUND|EVEN|ODD|ISODD)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
         if (u != null) {
             val f = u.groupValues[1].uppercase()
             val rr = u.groupValues[3].toInt() - 1
@@ -179,12 +200,27 @@ class SheetActivity : Activity() {
             if (rr !in 0 until rows || cc !in 0 until cols) return "ERR"
             val refRaw = rawAt(rr, cc)
             if (f == "LEN") return refRaw.length.toString()
+            if (f == "ISODD") {
+                val d = refRaw.trim().toDoubleOrNull() ?: return "ERR"
+                return if (kotlin.math.abs(d).toLong() % 2 != 0L) "TRUE" else "FALSE"
+            }
             val d = refRaw.trim().toDoubleOrNull() ?: return "ERR"
             return when (f) {
                 "ABS" -> formatNum(kotlin.math.abs(d))
                 "INT" -> d.toInt().toString()
                 "SQRT" -> if (d < 0) "ERR" else formatNum(kotlin.math.sqrt(d))
                 "SIGN" -> when { d > 0 -> "1"; d < 0 -> "-1"; else -> "0" }
+                "ROUND" -> kotlin.math.round(d).toLong().toString()
+                "EVEN" -> {
+                    val n = kotlin.math.abs(d)
+                    val e = if (n % 2 == 0.0) n.toLong() else n.toLong() + 1
+                    (if (d < 0) -e else e).toString()
+                }
+                "ODD" -> {
+                    val n = kotlin.math.abs(d)
+                    val o = if (n % 2 == 1.0) n.toLong() else n.toLong() + 1
+                    (if (d < 0) -o else o).toString()
+                }
                 else -> "ERR"
             }
         }
@@ -233,6 +269,7 @@ class SheetActivity : Activity() {
         return when (fmt) {
             1 -> "${Math.round(v * 100)}%"
             2 -> "¥${formatNum(v)}"
+            3 -> if (v % 1.0 == 0.0) String.format("%,d", v.toLong()) else String.format("%,.2f", v)
             else -> raw
         }
     }
@@ -416,9 +453,14 @@ class SheetActivity : Activity() {
 
     private fun cycleFmt() {
         val k = key(selR, selC)
-        val next = ((cellFmt[k] ?: 0) + 1) % 3
+        val next = ((cellFmt[k] ?: 0) + 1) % 4
         cellFmt[k] = next
-        val label = when (next) { 1 -> R.string.fmt_percent; 2 -> R.string.fmt_currency; else -> R.string.fmt_normal }
+        val label = when (next) {
+            1 -> R.string.fmt_percent
+            2 -> R.string.fmt_currency
+            3 -> R.string.fmt_thousands
+            else -> R.string.fmt_normal
+        }
         Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
         refresh()
     }
