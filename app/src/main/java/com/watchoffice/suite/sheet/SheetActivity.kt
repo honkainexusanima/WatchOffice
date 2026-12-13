@@ -21,7 +21,7 @@ import org.json.JSONObject
 
 /**
  * 表格（Excel）编辑：网格录入、插入/删除行列、合并/拆分、区域公式（SUM/AVERAGE/MAX/MIN/COUNT/COUNTA/PRODUCT）
- * 与单值函数（ABS/INT/SQRT/SIGN/LEN/ROUND/EVEN/ODD/ISODD/PI/MOD）、升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
+ * 与单值函数（ABS/INT/SQRT/SIGN/LEN/ROUND/EVEN/ODD/ISODD/SIN/COS/TAN/NOT/RAND/PI/MOD）、升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
  */
 class SheetActivity : Activity() {
 
@@ -180,8 +180,9 @@ class SheetActivity : Activity() {
     private fun evalFormula(raw: String): String {
         val body = raw.removePrefix("=").trim()
 
-        // 常量 PI()
+        // 常量 PI()、RAND()
         if (body.equals("PI()", ignoreCase = true)) return kotlin.math.PI.toString()
+        if (body.equals("RAND()", ignoreCase = true)) return formatNum(kotlin.random.Random.Default.nextDouble())
 
         // 两参数：MOD(a,b)
         val mod = Regex("(?i)MOD\\(([A-Z]+)(\\d+),([A-Z]+)(\\d+)\\)").matchEntire(body)
@@ -196,8 +197,8 @@ class SheetActivity : Activity() {
             return formatNum(a - b * kotlin.math.floor(a / b))
         }
 
-        // 单值函数：引用单个单元格，如 ABS(A1)、ROUND(B2)
-        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN|ROUND|EVEN|ODD|ISODD)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
+        // 单值函数：引用单个单元格，如 ABS(A1)、ROUND(B2)、SIN(A1)、NOT(B2)
+        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN|ROUND|EVEN|ODD|ISODD|SIN|COS|TAN|NOT)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
         if (u != null) {
             val f = u.groupValues[1].uppercase()
             val rr = u.groupValues[3].toInt() - 1
@@ -205,6 +206,13 @@ class SheetActivity : Activity() {
             if (rr !in 0 until rows || cc !in 0 until cols) return "ERR"
             val refRaw = rawAt(rr, cc)
             if (f == "LEN") return refRaw.length.toString()
+            if (f == "NOT") {
+                when (refRaw.trim().uppercase()) {
+                    "TRUE" -> return "FALSE"
+                    "FALSE" -> return "TRUE"
+                    else -> return "ERR"
+                }
+            }
             if (f == "ISODD") {
                 val d = refRaw.trim().toDoubleOrNull() ?: return "ERR"
                 return if (kotlin.math.abs(d).toLong() % 2 != 0L) "TRUE" else "FALSE"
@@ -216,6 +224,9 @@ class SheetActivity : Activity() {
                 "SQRT" -> if (d < 0) "ERR" else formatNum(kotlin.math.sqrt(d))
                 "SIGN" -> when { d > 0 -> "1"; d < 0 -> "-1"; else -> "0" }
                 "ROUND" -> kotlin.math.round(d).toLong().toString()
+                "SIN" -> formatNum(kotlin.math.sin(d))
+                "COS" -> formatNum(kotlin.math.cos(d))
+                "TAN" -> formatNum(kotlin.math.tan(d))
                 "EVEN" -> {
                     val n = kotlin.math.abs(d)
                     val e = if (n % 2 == 0.0) n.toLong() else n.toLong() + 1
