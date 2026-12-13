@@ -21,7 +21,7 @@ import com.watchoffice.suite.store.Store
 import org.json.JSONObject
 
 /**
- * 文字（Word）编辑：正文录入、加粗 / 斜体 / 下划线 / 删除线、上下标、字号、对齐、
+ * 文字（Word）编辑：正文录入、加粗 / 斜体 / 下划线 / 删除线、上下标、字号、对齐（含两端）、
  * 行距、缩进、项目符号 / 编号、插入符号、查找替换、撤销重做、剪贴板、字体颜色 / 高亮、字数统计、本地保存打开。
  */
 class DocActivity : Activity() {
@@ -42,6 +42,7 @@ class DocActivity : Activity() {
     private var number = false
     private var textColor = "#FFFFFF"
     private var highlight = "#00000000"
+    private var ulColor = "#FFFFFF"
     private var fileName: String? = null
 
     private val undoStack = ArrayDeque<String>()
@@ -85,6 +86,7 @@ class DocActivity : Activity() {
         findViewById<Button>(R.id.btnPaste).setOnClickListener { paste() }
         findViewById<Button>(R.id.btnColor).setOnClickListener { pickTextColor() }
         findViewById<Button>(R.id.btnHighlight).setOnClickListener { pickHighlight() }
+        findViewById<Button>(R.id.btnULColor).setOnClickListener { pickUlColor() }
 
         body.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -136,6 +138,7 @@ class DocActivity : Activity() {
         val tp = body.paint as android.text.TextPaint
         val shift = (fontSize * resources.displayMetrics.density / 2).toInt()
         tp.baselineShift = when (script) { 1 -> -shift; 2 -> shift; else -> 0 }
+        tp.underlineColor = try { Color.parseColor(ulColor) } catch (e: Exception) { Color.WHITE }
         body.setTextSize(fontSize.toFloat())
 
         body.gravity = when (align) {
@@ -323,6 +326,16 @@ class DocActivity : Activity() {
         dialog.show()
     }
 
+    private fun pickUlColor() {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(16, 16, 16, 16) }
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.ul_color).setView(row)
+            .setNegativeButton(android.R.string.cancel, null).create()
+        textColors.forEach { hex ->
+            row.addView(swatchButton(hex) { ulColor = hex; applyStyle(); dialog.dismiss() })
+        }
+        dialog.show()
+    }
+
     private fun save() {
         val existing = fileName
         if (existing != null) { writeDoc(existing); return }
@@ -359,6 +372,7 @@ class DocActivity : Activity() {
             put("number", number)
             put("textColor", textColor)
             put("highlight", highlight)
+            put("ulColor", ulColor)
         }
         Store.saveJson(this, "doc", name, json)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -388,6 +402,7 @@ class DocActivity : Activity() {
                 number = json.optBoolean("number", false)
                 textColor = json.optString("textColor", "#FFFFFF")
                 highlight = json.optString("highlight", "#00000000")
+                ulColor = json.optString("ulColor", "#FFFFFF")
                 undoStack.clear()
                 redoStack.clear()
                 applyStyle()
