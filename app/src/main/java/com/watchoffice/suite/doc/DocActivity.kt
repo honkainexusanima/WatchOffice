@@ -47,6 +47,7 @@ class DocActivity : Activity() {
     private var highlight = "#00000000"
     private var ulColor = "#FFFFFF"
     private var scaleIdx = 1 // 0 75% 1 100% 2 125%
+    private var spacingIdx = 1 // 0 紧凑 1 标准 2 宽松
     private var fileName: String? = null
 
     private val undoStack = ArrayDeque<String>()
@@ -96,6 +97,7 @@ class DocActivity : Activity() {
         findViewById<Button>(R.id.btnSelectAll).setOnClickListener { body.selectAll() }
         findViewById<Button>(R.id.btnClearFmt).setOnClickListener { clearFormat() }
         findViewById<Button>(R.id.btnScale).setOnClickListener { cycleScale() }
+        findViewById<Button>(R.id.btnSpacing).setOnClickListener { cycleSpacing() }
 
         body.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -141,6 +143,13 @@ class DocActivity : Activity() {
         applyStyle()
     }
 
+    private fun cycleSpacing() {
+        spacingIdx = (spacingIdx + 1) % 3
+        val label = when (spacingIdx) { 0 -> R.string.spacing_tight; 2 -> R.string.spacing_loose; else -> R.string.spacing_normal }
+        Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
+        applyStyle()
+    }
+
     private fun applyStyle() {
         val style = when {
             bold && italic -> Typeface.BOLD_ITALIC
@@ -150,6 +159,7 @@ class DocActivity : Activity() {
         }
         body.typeface = Typeface.create("sans-serif", style)
         body.paint.textScaleX = when (scaleIdx) { 0 -> 0.75f; 2 -> 1.25f; else -> 1.0f }
+        body.letterSpacing = when (spacingIdx) { 0 -> -0.03f; 2 -> 0.06f; else -> 0.0f }
         body.paint.isUnderlineText = underline
         body.paint.isStrikeThruText = strike
         val tp = body.paint as android.text.TextPaint
@@ -196,7 +206,7 @@ class DocActivity : Activity() {
         bold = false; italic = false; underline = false; strike = false
         script = 0; align = 0; fontSize = 14; lineMult = 1.0f; indentDp = 0
         bullet = false; number = false
-        textColor = "#FFFFFF"; highlight = "#00000000"; ulColor = "#FFFFFF"; scaleIdx = 1
+        textColor = "#FFFFFF"; highlight = "#00000000"; ulColor = "#FFFFFF"; scaleIdx = 1; spacingIdx = 1
         applyList()
         applyStyle()
         Toast.makeText(this, R.string.fmt_cleared, Toast.LENGTH_SHORT).show()
@@ -434,6 +444,7 @@ class DocActivity : Activity() {
             put("highlight", highlight)
             put("ulColor", ulColor)
             put("scaleIdx", scaleIdx)
+            put("spacingIdx", spacingIdx)
         }
         Store.saveJson(this, "doc", name, json)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -465,6 +476,7 @@ class DocActivity : Activity() {
                 highlight = json.optString("highlight", "#00000000")
                 ulColor = json.optString("ulColor", "#FFFFFF")
                 scaleIdx = json.optInt("scaleIdx", 1)
+                spacingIdx = json.optInt("spacingIdx", 1)
                 undoStack.clear()
                 redoStack.clear()
                 applyStyle()
