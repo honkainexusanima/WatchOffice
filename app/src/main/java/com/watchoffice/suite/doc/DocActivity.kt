@@ -19,6 +19,9 @@ import android.widget.Toast
 import com.watchoffice.suite.R
 import com.watchoffice.suite.store.Store
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 文字（Word）编辑：正文录入、加粗 / 斜体 / 下划线 / 删除线、上下标、字号、对齐（含两端）、
@@ -77,6 +80,8 @@ class DocActivity : Activity() {
         findViewById<Button>(R.id.btnBullet).setOnClickListener { bullet = !bullet; number = false; applyList() }
         findViewById<Button>(R.id.btnNumber).setOnClickListener { number = !number; bullet = false; applyList() }
         findViewById<Button>(R.id.btnSymbol).setOnClickListener { pickSymbol() }
+        findViewById<Button>(R.id.btnDateTime).setOnClickListener { pickDateTime() }
+        findViewById<Button>(R.id.btnStats).setOnClickListener { showStats() }
         findViewById<Button>(R.id.btnUndo).setOnClickListener { undo() }
         findViewById<Button>(R.id.btnRedo).setOnClickListener { redo() }
         findViewById<Button>(R.id.btnFind).setOnClickListener { find() }
@@ -302,6 +307,39 @@ class DocActivity : Activity() {
                 body.text.insert(start, symbols[which])
             }
             .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun pickDateTime() {
+        val now = Date()
+        val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(now)
+        val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.date_time)
+            .setItems(arrayOf(date, time)) { _, which ->
+                val start = body.selectionStart.coerceAtLeast(0)
+                body.text.insert(start, if (which == 0) date else time)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showStats() {
+        val text = body.text.toString()
+        val noSpace = text.replace(Regex("\\s"), "").length
+        val withSpace = text.length
+        val paras = text.split("\n").count { it.trim().isNotEmpty() }
+        val lines = text.split("\n").size
+        val msg = listOf(
+            getString(R.string.stat_chars_nospace, noSpace),
+            getString(R.string.stat_chars_space, withSpace),
+            getString(R.string.stat_paragraphs, paras),
+            getString(R.string.stat_lines, lines)
+        ).joinToString("\n")
+        AlertDialog.Builder(this)
+            .setTitle(R.string.stats)
+            .setMessage(msg)
+            .setPositiveButton(android.R.string.ok, null)
             .show()
     }
 
