@@ -49,4 +49,48 @@
     <string name="split_none">当前未合并</string>
     <string name="split_done">已拆分</string>
     <string name="slide_del_last">至少保留一页</string>
+
+    <!-- 文字追加功能 -->
+    <string name="strike">删除线</string>
+    <string name="script">上下标</string>
+    <string name="line_space">行距</string>
+    <string name="indent_dec">缩进-</string>
+    <string name="indent_inc">缩进+</string>
+    <string name="bullet">项目符号</string>
+    <string name="number">编号</string>
+    <string name="symbol">插入符号</string>
+    <string name="replace">替换</string>
+    <string name="copy">复制</string>
+    <string name="cut">剪切</string>
+    <string name="paste">粘贴</string>
+    <string name="text_color">字体颜色</string>
+    <string name="highlight">高亮</string>
+    <string name="replace_hint">替换为</string>
+    <string name="replace_done">已替换 %1$d 处</string>
+    <string name="btn_replace_first">替换首个</string>
+    <string name="btn_replace_all">全部替换</string>
+    <string name="script_normal">普通</string>
+    <string name="script_super">上标</string>
+    <string name="script_sub">下标</string>
+    <string name="line_one">单倍行距</string>
+    <string name="line_one_half">1.5 倍行距</string>
+    <string name="line_two">2 倍行距</string>
+
+    <!-- 表格追加功能 -->
+    <string name="cell_copy">复制格</string>
+    <string name="cell_cut">剪切格</string>
+    <string name="cell_paste">粘贴格</string>
+    <string name="filter">筛选</string>
+    <string name="filter_clear">清筛</string>
+    <string name="cell_fmt">格式</string>
+    <string name="cell_fill">填充</string>
+    <string name="filter_hint">输入筛选关键词（按当前列）</string>
+    <string name="filter_done">已隐藏 %1$d 行</string>
+    <string name="fmt_normal">常规</string>
+    <string name="fmt_percent">百分比</string>
+    <string name="fmt_currency">货币</string>
+    <string name="clipboard_empty">剪贴板为空</string>
+
+    <!-- 演示追加功能 -->
+    <string name="slide_bg">背景</string>
 </resources>

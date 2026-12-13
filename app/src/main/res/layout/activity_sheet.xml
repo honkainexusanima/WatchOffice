@@ -122,6 +122,13 @@
             <Button android:id="@+id/btnSplit" style="@style/ToolBtn" android:text="@string/split" />
             <Button android:id="@+id/btnSortUp" style="@style/ToolBtn" android:text="@string/sort_up" />
             <Button android:id="@+id/btnSortDown" style="@style/ToolBtn" android:text="@string/sort_down" />
+            <Button android:id="@+id/btnCellCopy" style="@style/ToolBtn" android:text="@string/cell_copy" />
+            <Button android:id="@+id/btnCellCut" style="@style/ToolBtn" android:text="@string/cell_cut" />
+            <Button android:id="@+id/btnCellPaste" style="@style/ToolBtn" android:text="@string/cell_paste" />
+            <Button android:id="@+id/btnFilter" style="@style/ToolBtn" android:text="@string/filter" />
+            <Button android:id="@+id/btnFilterClear" style="@style/ToolBtn" android:text="@string/filter_clear" />
+            <Button android:id="@+id/btnCellFmt" style="@style/ToolBtn" android:text="@string/cell_fmt" />
+            <Button android:id="@+id/btnCellFill" style="@style/ToolBtn" android:text="@string/cell_fill" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>
