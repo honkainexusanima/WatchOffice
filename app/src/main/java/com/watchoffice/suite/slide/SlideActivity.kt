@@ -38,7 +38,9 @@ class SlideActivity : Activity() {
         var notes: String = "",
         var textColor: String = "#FFFFFF",
         var titleColor: String = "#FFFFFF",
-        var bullet: Boolean = false
+        var bullet: Boolean = false,
+        var titleB: Boolean = false,
+        var titleSize: Int = 15
     )
 
     private lateinit var editTitle: EditText
@@ -83,6 +85,9 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnStrike).setOnClickListener { deck[current].strike = !deck[current].strike; applyStyle() }
         findViewById<Button>(R.id.btnColor).setOnClickListener { pickColor() }
         findViewById<Button>(R.id.btnTitleColor).setOnClickListener { pickTitleColor() }
+        findViewById<Button>(R.id.btnTitleBold).setOnClickListener { deck[current].titleB = !deck[current].titleB; applyStyle() }
+        findViewById<Button>(R.id.btnTitleSizeDec).setOnClickListener { deck[current].titleSize = (deck[current].titleSize - 1).coerceIn(12, 22); applyStyle() }
+        findViewById<Button>(R.id.btnTitleSizeInc).setOnClickListener { deck[current].titleSize = (deck[current].titleSize + 1).coerceIn(12, 22); applyStyle() }
         findViewById<Button>(R.id.btnBullet).setOnClickListener { toggleBullet() }
         findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
         findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
@@ -154,6 +159,9 @@ class SlideActivity : Activity() {
         }
         editBody.gravity = g
         editTitle.gravity = g
+        val tStyle = if (s.titleB) Typeface.BOLD else Typeface.NORMAL
+        editTitle.typeface = Typeface.create("sans-serif", tStyle)
+        editTitle.setTextSize(s.titleSize.toFloat())
         editTitle.setTextColor(try { Color.parseColor(s.titleColor) } catch (e: Exception) { Color.WHITE })
         val bgc = try { Color.parseColor(s.bg) } catch (e: Exception) { Color.parseColor("#1C2128") }
         editBody.setBackgroundColor(bgc)
@@ -176,7 +184,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.titleB, src.titleSize))
         current++
         render()
     }
@@ -312,6 +320,8 @@ class SlideActivity : Activity() {
                 put("textColor", s.textColor)
                 put("titleColor", s.titleColor)
                 put("bullet", s.bullet)
+                put("titleB", s.titleB)
+                put("titleSize", s.titleSize)
             })
         }
         val json = JSONObject().put("slides", arr)
@@ -347,7 +357,9 @@ class SlideActivity : Activity() {
                         o.optString("notes", ""),
                         o.optString("textColor", "#FFFFFF"),
                         o.optString("titleColor", "#FFFFFF"),
-                        o.optBoolean("bullet", false)
+                        o.optBoolean("bullet", false),
+                        o.optBoolean("titleB", false),
+                        o.optInt("titleSize", 15)
                     ))
                 }
                 if (deck.isEmpty()) deck.add(Slide("", ""))
