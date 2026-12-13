@@ -42,7 +42,8 @@ class SlideActivity : Activity() {
         var titleB: Boolean = false,
         var titleSize: Int = 15,
         var bodyLine: Float = 1.0f,
-        var titleI: Boolean = false
+        var titleI: Boolean = false,
+        var script: Int = 0
     )
 
     private lateinit var editTitle: EditText
@@ -92,6 +93,7 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnTitleSizeInc).setOnClickListener { deck[current].titleSize = (deck[current].titleSize + 1).coerceIn(12, 22); applyStyle() }
         findViewById<Button>(R.id.btnBodyLine).setOnClickListener { cycleBodyLine() }
         findViewById<Button>(R.id.btnTitleItalic).setOnClickListener { deck[current].titleI = !deck[current].titleI; applyStyle() }
+        findViewById<Button>(R.id.btnScript).setOnClickListener { cycleScript() }
         findViewById<Button>(R.id.btnBullet).setOnClickListener { toggleBullet() }
         findViewById<Button>(R.id.btnBg).setOnClickListener { pickBg() }
         findViewById<Button>(R.id.btnLayout).setOnClickListener { cycleLayout() }
@@ -155,6 +157,14 @@ class SlideActivity : Activity() {
         applyStyle()
     }
 
+    private fun cycleScript() {
+        val s = deck[current]
+        s.script = (s.script + 1) % 3
+        val label = when (s.script) { 1 -> R.string.script_super; 2 -> R.string.script_sub; else -> R.string.script_normal }
+        Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
+        applyStyle()
+    }
+
     private fun applyStyle() {
         val s = deck[current]
         val style = when {
@@ -168,6 +178,8 @@ class SlideActivity : Activity() {
         editBody.paint.isStrikeThruText = s.strike
         editBody.setTextSize(s.size.toFloat())
         editBody.setLineSpacing(0f, s.bodyLine)
+        val shift = (s.size * resources.displayMetrics.density / 2).toInt()
+        editBody.paint.baselineShift = when (s.script) { 1 -> -shift; 2 -> shift; else -> 0 }
         editBody.setTextColor(try { Color.parseColor(s.textColor) } catch (e: Exception) { Color.WHITE })
         val g = when (s.align) {
             1 -> Gravity.CENTER_HORIZONTAL or Gravity.TOP
@@ -206,7 +218,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.titleB, src.titleSize, src.bodyLine, src.titleI))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.script))
         current++
         render()
     }
@@ -346,6 +358,7 @@ class SlideActivity : Activity() {
                 put("titleSize", s.titleSize)
                 put("bodyLine", s.bodyLine.toDouble())
                 put("titleI", s.titleI)
+                put("script", s.script)
             })
         }
         val json = JSONObject().put("slides", arr)
@@ -385,7 +398,8 @@ class SlideActivity : Activity() {
                         o.optBoolean("titleB", false),
                         o.optInt("titleSize", 15),
                         o.optDouble("bodyLine", 1.0).toFloat(),
-                        o.optBoolean("titleI", false)
+                        o.optBoolean("titleI", false),
+                        o.optInt("script", 0)
                     ))
                 }
                 if (deck.isEmpty()) deck.add(Slide("", ""))
