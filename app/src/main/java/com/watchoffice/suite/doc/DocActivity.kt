@@ -54,6 +54,10 @@ class DocActivity : Activity() {
     private val redoStack = ArrayDeque<String>()
     private var previousBody = ""
 
+    private val findMatches = ArrayList<Int>()
+    private var findIdx = -1
+    private var findQuery = ""
+
     private val textColors = listOf("#FFFFFF", "#E5534B", "#2D7DDD", "#2EAD6B", "#F2C94C", "#9AA1A9")
     private val highlightColors = listOf("#00000000", "#F2C94C", "#2EAD6B", "#2D7DDD", "#F2A21B", "#E5534B")
     private val symbols = listOf("•", "§", "¶", "©", "®", "★", "☆", "●", "○", "→", "←", "↑", "↓", "✓", "✗", "≤", "≥", "≠", "±", "×", "÷", "∞", "?", "%", "@", "#")
@@ -234,24 +238,57 @@ class DocActivity : Activity() {
             hint = getString(R.string.find_hint)
             setTextColor(resources.getColor(R.color.text_light))
         }
+        val recompute = {
+            val q = input.text.toString()
+            findQuery = q
+            findMatches.clear()
+            if (q.isEmpty()) {
+                findIdx = -1
+            } else {
+                val text = body.text.toString()
+                var from = 0
+                while (true) {
+                    val i = text.indexOf(q, from)
+                    if (i < 0) break
+                    findMatches.add(i)
+                    from = i + q.length
+                }
+                findIdx = if (findMatches.isEmpty()) -1 else 0
+                selectMatch()
+            }
+        }
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun afterTextChanged(s: Editable?) { recompute() }
+        })
         AlertDialog.Builder(this)
             .setTitle(R.string.find)
             .setView(input)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val q = input.text.toString()
-                val text = body.text.toString()
-                if (q.isEmpty()) return@setPositiveButton
-                val idx = text.indexOf(q)
-                if (idx >= 0) {
-                    body.setSelection(idx, idx + q.length)
-                    val total = text.split(q).size - 1
-                    Toast.makeText(this, getString(R.string.find_hit, total), Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, R.string.find_miss, Toast.LENGTH_SHORT).show()
-                }
-            }
+            .setPositiveButton(R.string.find_next) { _, _ -> stepMatch(1) }
+            .setNeutralButton(R.string.find_prev) { _, _ -> stepMatch(-1) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun selectMatch() {
+        if (findIdx < 0 || findMatches.isEmpty()) {
+            Toast.makeText(this, R.string.find_miss, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val start = findMatches[findIdx]
+        body.setSelection(start, start + findQuery.length)
+        Toast.makeText(this, getString(R.string.find_index, findIdx + 1, findMatches.size), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun stepMatch(dir: Int) {
+        if (findMatches.isEmpty()) {
+            Toast.makeText(this, R.string.find_miss, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val n = findMatches.size
+        findIdx = ((findIdx + dir) % n + n) % n
+        selectMatch()
     }
 
     private fun replace() {
