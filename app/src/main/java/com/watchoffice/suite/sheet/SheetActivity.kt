@@ -55,6 +55,8 @@ class SheetActivity : Activity() {
     /** 单元格内部剪贴板。 */
     private var copiedCell: String? = null
     private var cutMode = false
+    /** 是否显示网格线。 */
+    private var gridOn = true
     private var fileName: String? = null
 
     private val fillColors = listOf("#262C35", "#2D7DDD", "#2EAD6B", "#F2A21B", "#E5534B", "#F2C94C")
@@ -103,6 +105,9 @@ class SheetActivity : Activity() {
             hiddenRows.clear(); hiddenCols.clear(); refresh(); Toast.makeText(this, R.string.show_all, Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btnRecalc).setOnClickListener { refresh(); Toast.makeText(this, R.string.recalc_done, Toast.LENGTH_SHORT).show() }
+        findViewById<Button>(R.id.btnDedup).setOnClickListener { dedup() }
+        findViewById<Button>(R.id.btnGrid).setOnClickListener { toggleGrid() }
+        findViewById<Button>(R.id.btnTranspose).setOnClickListener { transpose() }
 
         editCell.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -301,6 +306,7 @@ class SheetActivity : Activity() {
                 val bg = cellColor[key(r, c)]
                 val locked = (freezeRow && r == 0) || (freezeCol && c == 0)
                 when {
+                    !gridOn -> btn.setBackgroundColor(Color.TRANSPARENT)
                     bg != null -> btn.setBackgroundColor(Color.parseColor(bg))
                     r == selR && c == selC -> btn.setBackgroundResource(R.drawable.bg_sheet)
                     locked -> btn.setBackgroundResource(R.drawable.bg_doc)
@@ -398,6 +404,46 @@ class SheetActivity : Activity() {
         merged.clear()
         hiddenRows.clear()
         refresh()
+    }
+
+    private fun dedup() {
+        val seen = HashSet<String>()
+        val kept = cells.filter { row ->
+            val k = row[selC]
+            if (seen.contains(k)) false else { seen.add(k); true }
+        }
+        val removed = rows - kept.size
+        cells = kept.toMutableList()
+        rows = cells.size
+        if (rows == 0) { cells.add(MutableList(cols) { "" }); rows = 1 }
+        merged.clear(); hiddenRows.clear(); hiddenCols.clear()
+        selR = selR.coerceAtMost(rows - 1)
+        refresh()
+        Toast.makeText(this, getString(R.string.dedup_done, removed), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun toggleGrid() {
+        gridOn = !gridOn
+        Toast.makeText(this, getString(if (gridOn) R.string.grid_on else R.string.grid_off), Toast.LENGTH_SHORT).show()
+        refresh()
+    }
+
+    private fun transpose() {
+        val newRows = cols
+        val newCols = rows
+        if (newRows > 30 || newCols > 26) {
+            Toast.makeText(this, R.string.split_none, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val newCells = MutableList(newRows) { MutableList(newCols) { "" } }
+        for (r in 0 until rows) for (c in 0 until cols) newCells[c][r] = cells[r][c]
+        cells = newCells
+        rows = newRows
+        cols = newCols
+        merged.clear(); hiddenRows.clear(); hiddenCols.clear(); cellFmt.clear(); cellColor.clear()
+        selR = 0; selC = 0
+        refresh()
+        Toast.makeText(this, R.string.transpose_done, Toast.LENGTH_SHORT).show()
     }
 
     private fun copyCell() {
@@ -610,6 +656,7 @@ class SheetActivity : Activity() {
             put("freezeCol", freezeCol)
             put("vAlign", vAlign)
             put("hAlign", hAlign)
+            put("gridOn", gridOn)
         }
         Store.saveJson(this, "sheet", name, json)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -646,6 +693,7 @@ class SheetActivity : Activity() {
                 freezeCol = json.optBoolean("freezeCol", false)
                 vAlign = json.optInt("vAlign", 0)
                 hAlign = json.optInt("hAlign", 0)
+                gridOn = json.optBoolean("gridOn", true)
                 copiedCell = null; cutMode = false
                 select(0, 0)
             }
