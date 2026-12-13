@@ -2,22 +2,25 @@ package com.watchoffice.suite.sheet
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import android.widget.Toast
 import com.watchoffice.suite.R
 import com.watchoffice.suite.store.Store
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
  * 表格（Excel）编辑：网格录入、插入/删除行列、合并/拆分、常用公式（SUM/AVERAGE/MAX/MIN/COUNT）、
- * 升序降序、CSV 本地保存打开。
+ * 升序降序、筛选 / 清除、数字格式、填充颜色、单元格剪贴板、CSV 本地保存打开。
  */
 class SheetActivity : Activity() {
 
@@ -33,7 +36,18 @@ class SheetActivity : Activity() {
 
     /** 合并区：key "r,c" -> [spanRows, spanCols]，锚点保存内容。 */
     private val merged = HashMap<String, IntArray>()
+    /** 数字格式：key "r,c" -> 0 常规 1 百分比 2 货币。 */
+    private val cellFmt = HashMap<String, Int>()
+    /** 填充颜色：key "r,c" -> 颜色 hex。 */
+    private val cellColor = HashMap<String, String>()
+    /** 被筛选隐藏的行号。 */
+    private val hiddenRows = HashSet<Int>()
+    /** 单元格内部剪贴板。 */
+    private var copiedCell: String? = null
+    private var cutMode = false
     private var fileName: String? = null
+
+    private val fillColors = listOf("#262C35", "#2D7DDD", "#2EAD6B", "#F2A21B", "#E5534B", "#F2C94C")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +70,13 @@ class SheetActivity : Activity() {
         findViewById<Button>(R.id.btnSplit).setOnClickListener { split() }
         findViewById<Button>(R.id.btnSortUp).setOnClickListener { sort(true) }
         findViewById<Button>(R.id.btnSortDown).setOnClickListener { sort(false) }
+        findViewById<Button>(R.id.btnCellCopy).setOnClickListener { copyCell() }
+        findViewById<Button>(R.id.btnCellCut).setOnClickListener { cutCell() }
+        findViewById<Button>(R.id.btnCellPaste).setOnClickListener { pasteCell() }
+        findViewById<Button>(R.id.btnFilter).setOnClickListener { filter() }
+        findViewById<Button>(R.id.btnFilterClear).setOnClickListener { clearFilter() }
+        findViewById<Button>(R.id.btnCellFmt).setOnClickListener { cycleFmt() }
+        findViewById<Button>(R.id.btnCellFill).setOnClickListener { pickFill() }
 
         editCell.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -83,6 +104,7 @@ class SheetActivity : Activity() {
     }
 
     private fun ref(r: Int, c: Int) = "${colLetter(c)}${r + 1}"
+    private fun key(r: Int, c: Int) = "$r,$c"
 
     private fun select(r: Int, c: Int) {
         if (r !in 0 until rows || c !in 0 until cols) return
@@ -108,9 +130,13 @@ class SheetActivity : Activity() {
         return a.first != r || a.second != c
     }
 
-    private fun evalCell(r: Int, c: Int): String {
+    private fun rawAt(r: Int, c: Int): String {
         val anchor = anchorOf(r, c)
-        val raw = cells[anchor?.first ?: r][anchor?.second ?: c].trim()
+        return cells[anchor?.first ?: r][anchor?.second ?: c]
+    }
+
+    private fun evalCell(r: Int, c: Int): String {
+        val raw = rawAt(r, c).trim()
         if (!raw.startsWith("=")) return raw
         return evalFormula(raw)
     }
@@ -151,6 +177,19 @@ class SheetActivity : Activity() {
         return String.format("%.2f", v)
     }
 
+    /** 按数字格式把单元格原始值渲染为显示文本。 */
+    private fun displayCell(r: Int, c: Int): String {
+        val raw = evalCell(r, c)
+        if (raw.startsWith("=") || raw == "ERR") return raw
+        val fmt = cellFmt[key(r, c)] ?: 0
+        val v = raw.trim().toDoubleOrNull() ?: return raw
+        return when (fmt) {
+            1 -> "${Math.round(v * 100)}%"
+            2 -> "¥${formatNum(v)}"
+            else -> raw
+        }
+    }
+
     private fun refresh() {
         grid.removeAllViews()
         val header = TableRow(this)
@@ -159,16 +198,22 @@ class SheetActivity : Activity() {
         grid.addView(header)
 
         for (r in 0 until rows) {
+            if (hiddenRows.contains(r)) continue
             val row = TableRow(this)
             row.addView(headerCell((r + 1).toString()))
             for (c in 0 until cols) {
                 val btn = Button(this)
-                btn.text = evalCell(r, c)
+                btn.text = displayCell(r, c)
                 btn.textSize = 11f
                 btn.minHeight = 0
                 btn.minWidth = 0
                 btn.setPadding(6, 4, 6, 4)
-                btn.setBackgroundResource(if (r == selR && c == selC) R.drawable.bg_sheet else R.drawable.bg_panel)
+                val bg = cellColor[key(r, c)]
+                when {
+                    bg != null -> btn.setBackgroundColor(Color.parseColor(bg))
+                    r == selR && c == selC -> btn.setBackgroundResource(R.drawable.bg_sheet)
+                    else -> btn.setBackgroundResource(R.drawable.bg_panel)
+                }
                 btn.setTextColor(resources.getColor(R.color.text_light))
                 btn.setOnClickListener { select(r, c) }
                 row.addView(btn)
@@ -202,6 +247,7 @@ class SheetActivity : Activity() {
         rows--
         selR = selR.coerceAtMost(rows - 1)
         merged.clear()
+        hiddenRows.clear()
         select(selR, selC)
     }
 
@@ -257,15 +303,92 @@ class SheetActivity : Activity() {
         cells.clear()
         cells.addAll(rowsData)
         merged.clear()
+        hiddenRows.clear()
         refresh()
+    }
+
+    private fun copyCell() {
+        copiedCell = rawAt(selR, selC)
+        cutMode = false
+        Toast.makeText(this, R.string.cell_copy, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun cutCell() {
+        copiedCell = rawAt(selR, selC)
+        cutMode = true
+        if (!isCovered(selR, selC)) cells[selR][selC] = ""
+        refresh()
+        Toast.makeText(this, R.string.cell_cut, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun pasteCell() {
+        val v = copiedCell
+        if (v == null) { Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_SHORT).show(); return }
+        if (!isCovered(selR, selC)) cells[selR][selC] = v
+        if (cutMode) { copiedCell = null; cutMode = false }
+        refresh()
+        Toast.makeText(this, R.string.cell_paste, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun filter() {
+        val input = EditText(this).apply {
+            hint = getString(R.string.filter_hint)
+            setTextColor(resources.getColor(R.color.text_light))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.filter)
+            .setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val kw = input.text.toString().trim().lowercase()
+                hiddenRows.clear()
+                if (kw.isEmpty()) { refresh(); return@setPositiveButton }
+                for (r in 0 until rows) {
+                    if (!cells[r][selC].lowercase().contains(kw)) hiddenRows.add(r)
+                }
+                Toast.makeText(this, getString(R.string.filter_done, hiddenRows.size), Toast.LENGTH_SHORT).show()
+                refresh()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun clearFilter() {
+        hiddenRows.clear()
+        Toast.makeText(this, R.string.filter_clear, Toast.LENGTH_SHORT).show()
+        refresh()
+    }
+
+    private fun cycleFmt() {
+        val k = key(selR, selC)
+        val next = ((cellFmt[k] ?: 0) + 1) % 3
+        cellFmt[k] = next
+        val label = when (next) { 1 -> R.string.fmt_percent; 2 -> R.string.fmt_currency; else -> R.string.fmt_normal }
+        Toast.makeText(this, getString(label), Toast.LENGTH_SHORT).show()
+        refresh()
+    }
+
+    private fun pickFill() {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(16, 16, 16, 16) }
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.cell_fill).setView(row)
+            .setNegativeButton(android.R.string.cancel, null).create()
+        val density = resources.displayMetrics.density
+        fillColors.forEach { hex ->
+            val btn = Button(this).apply {
+                text = ""
+                setBackgroundColor(Color.parseColor(hex))
+                val lp = LinearLayout.LayoutParams((44 * density).toInt(), (44 * density).toInt())
+                lp.rightMargin = (10 * density).toInt()
+                layoutParams = lp
+                setOnClickListener { cellColor[key(selR, selC)] = hex; dialog.dismiss(); refresh() }
+            }
+            row.addView(btn)
+        }
+        dialog.show()
     }
 
     private fun save() {
         val existing = fileName
-        if (existing != null) {
-            writeSheet(existing)
-            return
-        }
+        if (existing != null) { writeSheet(existing); return }
         val input = EditText(this).apply {
             hint = getString(R.string.file_name_hint)
             setText("未命名表格")
@@ -290,10 +413,19 @@ class SheetActivity : Activity() {
                     "\"" + v.replace("\"", "\"\"") + "\"" else v
             }
         }
+        val fmtObj = JSONObject()
+        cellFmt.forEach { (k, v) -> fmtObj.put(k, v) }
+        val colorObj = JSONObject()
+        cellColor.forEach { (k, v) -> colorObj.put(k, v) }
+        val hiddenArr = JSONArray()
+        hiddenRows.forEach { hiddenArr.put(it) }
         val json = JSONObject().apply {
             put("cols", cols)
             put("rows", rows)
             put("csv", csv)
+            put("formats", fmtObj)
+            put("colors", colorObj)
+            put("hidden", hiddenArr)
         }
         Store.saveJson(this, "sheet", name, json)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
@@ -301,10 +433,7 @@ class SheetActivity : Activity() {
 
     private fun open() {
         val files = Store.list(this, "sheet")
-        if (files.isEmpty()) {
-            Toast.makeText(this, R.string.no_file, Toast.LENGTH_SHORT).show()
-            return
-        }
+        if (files.isEmpty()) { Toast.makeText(this, R.string.no_file, Toast.LENGTH_SHORT).show(); return }
         val names = files.map { it.nameWithoutExtension }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(R.string.open)
@@ -314,9 +443,19 @@ class SheetActivity : Activity() {
                 fileName = file.nameWithoutExtension
                 cols = json.optInt("cols", 6)
                 rows = json.optInt("rows", 10)
-                val csv = json.optString("csv", "")
-                loadedCsv(csv)
+                loadedCsv(json.optString("csv", ""))
+                cellFmt.clear(); cellColor.clear(); hiddenRows.clear()
+                json.optJSONObject("formats")?.let { o ->
+                    o.keys().forEach { k -> cellFmt[k] = o.optInt(k, 0) }
+                }
+                json.optJSONObject("colors")?.let { o ->
+                    o.keys().forEach { k -> cellColor[k] = o.optString(k, "#262C35") }
+                }
+                json.optJSONArray("hidden")?.let { arr ->
+                    for (i in 0 until arr.length()) hiddenRows.add(arr.optInt(i))
+                }
                 merged.clear()
+                copiedCell = null; cutMode = false
                 select(0, 0)
             }
             .show()
