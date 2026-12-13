@@ -165,4 +165,14 @@
     <string name="spacing_tight">紧凑</string>
     <string name="spacing_normal">标准</string>
     <string name="spacing_loose">宽松</string>
+
+    <!-- v1.10.0 追加功能 -->
+    <string name="find_prev">上一处</string>
+    <string name="find_next">下一处</string>
+    <string name="find_index">命中 %1$d/%2$d</string>
+    <string name="slide_hide">隐藏页</string>
+    <string name="slide_hidden_on">已隐藏本页</string>
+    <string name="slide_hidden_off">已显示本页</string>
+    <string name="bg_all">背景全应用</string>
+    <string name="bg_all_done">背景已应用到全部页</string>
 </resources>
