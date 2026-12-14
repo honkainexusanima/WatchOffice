@@ -697,7 +697,7 @@ class SheetActivity : Activity() {
     private fun writeSheet(name: String) {
         val csv = cells.joinToString("\n") { row ->
             row.joinToString(",") { v ->
-                if (v.contains(",") || v.contains("\""))
+                if (v.contains(",") || v.contains("\"")) || v.contains("\n")
                     "\"" + v.replace("\"", "\"\"") + "\"" else v
             }
         }
