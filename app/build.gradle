@@ -11,8 +11,8 @@ android {
         applicationId = "com.watchoffice.suite"
         minSdk = 21
         targetSdk = 33
-        versionCode = 41
-        versionName = "1.40.0"
+        versionCode = 42
+        versionName = "1.41.0"
         resConfigs "zh-rCN", "en"
     }
 
@@ -29,8 +29,9 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled = false
-            shrinkResources = false
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.debug
         }
         debug {
