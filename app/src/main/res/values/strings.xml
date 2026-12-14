@@ -82,6 +82,7 @@
     <string name="filter_clear">清筛</string>
     <string name="cell_fmt">格式</string>
     <string name="cell_fill">填充</string>
+    <string name="fill_clear">无填充</string>
     <string name="filter_hint">输入筛选关键词（按当前列）</string>
     <string name="filter_done">已隐藏 %1$d 行</string>
     <string name="fmt_normal">常规</string>
