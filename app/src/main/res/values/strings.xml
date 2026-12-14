@@ -188,4 +188,8 @@
     <string name="fill_left">向左填</string>
     <string name="fill_done">已填充 %1$d 格</string>
     <string name="fill_none">无内容可填充</string>
+
+    <!-- v1.43.0 追加功能：表格序列填充（向下等差递增） -->
+    <string name="fill_seq">序列填</string>
+    <string name="fill_seq_done">已生成 %1$d 个序列值</string>
 </resources>

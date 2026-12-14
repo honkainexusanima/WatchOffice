@@ -146,6 +146,7 @@
             <Button android:id="@+id/btnFillUp" style="@style/ToolBtn" android:text="@string/fill_up" />
             <Button android:id="@+id/btnFillRight" style="@style/ToolBtn" android:text="@string/fill_right" />
             <Button android:id="@+id/btnFillLeft" style="@style/ToolBtn" android:text="@string/fill_left" />
+            <Button android:id="@+id/btnFillSeq" style="@style/ToolBtn" android:text="@string/fill_seq" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>
