@@ -142,6 +142,10 @@
             <Button android:id="@+id/btnDedup" style="@style/ToolBtn" android:text="@string/dedup" />
             <Button android:id="@+id/btnGrid" style="@style/ToolBtn" android:text="@string/grid" />
             <Button android:id="@+id/btnTranspose" style="@style/ToolBtn" android:text="@string/transpose" />
+            <Button android:id="@+id/btnFillDown" style="@style/ToolBtn" android:text="@string/fill_down" />
+            <Button android:id="@+id/btnFillUp" style="@style/ToolBtn" android:text="@string/fill_up" />
+            <Button android:id="@+id/btnFillRight" style="@style/ToolBtn" android:text="@string/fill_right" />
+            <Button android:id="@+id/btnFillLeft" style="@style/ToolBtn" android:text="@string/fill_left" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>
