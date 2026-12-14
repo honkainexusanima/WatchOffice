@@ -163,6 +163,7 @@
             <Button android:id="@+id/btnTitleSizeInc" style="@style/ToolBtn" android:text="@string/title_size_inc" />
             <Button android:id="@+id/btnBodyLine" style="@style/ToolBtn" android:text="@string/body_line" />
             <Button android:id="@+id/btnTitleItalic" style="@style/ToolBtn" android:text="@string/title_italic" />
+            <Button android:id="@+id/btnTitleUnderline" style="@style/ToolBtn" android:text="@string/title_u" />
             <Button android:id="@+id/btnScript" style="@style/ToolBtn" android:text="@string/script" />
             <Button android:id="@+id/btnBullet" style="@style/ToolBtn" android:text="@string/bullet" />
             <Button android:id="@+id/btnNumber" style="@style/ToolBtn" android:text="@string/number" />
