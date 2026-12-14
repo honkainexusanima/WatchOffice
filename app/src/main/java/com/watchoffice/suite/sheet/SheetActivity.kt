@@ -217,7 +217,7 @@ class SheetActivity : Activity() {
         }
 
         // 单值函数：引用单个单元格，如 ABS(A1)、ROUND(B2)、SIN(A1)、NOT(B2)
-        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN|ROUND|EVEN|ODD|ISODD|SIN|COS|TAN|NOT|EXP|LN|FACT|ACOS|ASIN|ATAN|SINH|COSH|TANH)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
+        val u = Regex("(?i)(ABS|INT|SQRT|SIGN|LEN|ROUND|EVEN|ODD|ISODD|SIN|COS|TAN|NOT|EXP|LN|FACT|ACOS|ASIN|ATAN|SINH|COSH|TANH|LOWER|UPPER|PROPER|TRIM|ISERR|ISNA|VALUE)\\(([A-Z]+)(\\d+)\\)").matchEntire(body)
         if (u != null) {
             val f = u.groupValues[1].uppercase()
             val rr = u.groupValues[3].toInt() - 1
@@ -235,6 +235,20 @@ class SheetActivity : Activity() {
             if (f == "ISODD") {
                 val d = refRaw.trim().toDoubleOrNull() ?: return "ERR"
                 return if (kotlin.math.abs(d).toLong() % 2 != 0L) "TRUE" else "FALSE"
+            }
+            // 文本变换与信息判断
+            when (f) {
+                "LOWER" -> return refRaw.trim().lowercase()
+                "UPPER" -> return refRaw.trim().uppercase()
+                "PROPER" -> return refRaw.trim().split(" ").joinToString(" ") { w ->
+                    w.lowercase().replaceFirstChar { c -> c.uppercase() }
+                }
+                "TRIM" -> return refRaw.trim()
+                "ISERR", "ISNA" -> return if (evalCell(rr, cc) == "ERR") "TRUE" else "FALSE"
+                "VALUE" -> {
+                    val v = refRaw.trim().toDoubleOrNull() ?: return "ERR"
+                    return formatNum(v)
+                }
             }
             val d = refRaw.trim().toDoubleOrNull() ?: return "ERR"
             return when (f) {
@@ -683,7 +697,7 @@ class SheetActivity : Activity() {
     private fun writeSheet(name: String) {
         val csv = cells.joinToString("\n") { row ->
             row.joinToString(",") { v ->
-                if (v.contains(",") || v.contains("\"") || v.contains("\n"))
+                if (v.contains(",") || v.contains("\""))
                     "\"" + v.replace("\"", "\"\"") + "\"" else v
             }
         }
