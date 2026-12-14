@@ -4,82 +4,92 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/bg"
-    android:padding="10dp"
-    android:gravity="center_horizontal">
+    android:padding="8dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textColor="@color/text_light"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="10dp" />
-
+    <!-- 品牌栏 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="42dp"
         android:orientation="horizontal"
-        android:weightSum="3"
-        android:layout_marginBottom="10dp">
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_brand"
+        android:paddingStart="12dp"
+        android:paddingEnd="10dp"
+        android:layout_marginBottom="8dp">
 
-        <Button
-            android:id="@+id/btnWord"
+        <TextView
             android:layout_width="0dp"
-            android:layout_height="64dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_doc"
-            android:text="@string/word"
+            android:text="@string/app_name"
             android:textColor="@color/text_light"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:minHeight="0dp"
-            android:minWidth="0dp" />
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnSheet"
-            android:layout_width="0dp"
-            android:layout_height="64dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_sheet"
-            android:text="@string/excel"
-            android:textColor="@color/text_light"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:minHeight="0dp"
-            android:minWidth="0dp" />
-
-        <Button
-            android:id="@+id/btnSlide"
-            android:layout_width="0dp"
-            android:layout_height="64dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_slide"
-            android:text="@string/ppt"
-            android:textColor="@color/text_light"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:minHeight="0dp"
-            android:minWidth="0dp" />
+        <TextView
+            android:id="@+id/txtVersion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFFCC"
+            android:textSize="10sp" />
     </LinearLayout>
+
+    <!-- 分类标签 -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginBottom="8dp">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnCatAll" style="@style/CatBtn" android:text="@string/cat_all" />
+            <Button android:id="@+id/btnCatDoc" style="@style/CatBtn" android:text="@string/cat_doc" />
+            <Button android:id="@+id/btnCatSheet" style="@style/CatBtn" android:text="@string/cat_sheet" />
+            <Button android:id="@+id/btnCatSlide" style="@style/CatBtn" android:text="@string/cat_slide" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- 文件列表 -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical">
+        <LinearLayout
+            android:id="@+id/fileList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <!-- 新建入口 -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="6dp">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnNewDoc" style="@style/ToolBtn" android:text="@string/new_doc" />
+            <Button android:id="@+id/btnNewSheet" style="@style/ToolBtn" android:text="@string/new_sheet" />
+            <Button android:id="@+id/btnNewSlide" style="@style/ToolBtn" android:text="@string/new_slide" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <Button
         android:id="@+id/btnUpdate"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="40dp"
         android:background="@drawable/bg_panel"
         android:text="@string/update"
         android:textColor="@color/text_light"
         android:textSize="12sp"
-        android:minHeight="0dp"
-        android:layout_marginBottom="8dp" />
-
-    <TextView
-        android:id="@+id/txtVersion"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="@color/text_sub"
-        android:textSize="10sp" />
+        android:minHeight="0dp" />
 </LinearLayout>

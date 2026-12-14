@@ -198,4 +198,17 @@
     <!-- v1.43.0 追加功能：表格序列填充（向下等差递增） -->
     <string name="fill_seq">序列填</string>
     <string name="fill_seq_done">已生成 %1$d 个序列值</string>
+
+    <!-- v1.48.0 首页分类 -->
+    <string name="cat_all">全部</string>
+    <string name="cat_doc">文字文档</string>
+    <string name="cat_sheet">表格</string>
+    <string name="cat_slide">演示文稿</string>
+    <string name="tag_doc">文档</string>
+    <string name="tag_sheet">表格</string>
+    <string name="tag_slide">演示</string>
+    <string name="home_empty">暂无文档，点击下方新建</string>
+    <string name="new_doc">新建文字</string>
+    <string name="new_sheet">新建表格</string>
+    <string name="new_slide">新建演示</string>
 </resources>
