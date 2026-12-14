@@ -120,6 +120,7 @@
             <Button android:id="@+id/btnScale" style="@style/ToolBtn" android:text="@string/char_scale" />
             <Button android:id="@+id/btnSpacing" style="@style/ToolBtn" android:text="@string/char_spacing" />
             <Button android:id="@+id/btnShadow" style="@style/ToolBtn" android:text="@string/text_shadow" />
+            <Button android:id="@+id/btnCleanText" style="@style/ToolBtn" android:text="@string/clean_text" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>
