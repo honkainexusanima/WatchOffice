@@ -109,6 +109,8 @@
     <string name="select_all">全选</string>
     <string name="clear_fmt">清除格式</string>
     <string name="fmt_cleared">已清除格式</string>
+    <string name="clean_text">清空格</string>
+    <string name="clean_done">已清理空格空段</string>
     <string name="valign_top">顶对齐</string>
     <string name="valign_middle">垂直居中</string>
     <string name="valign_bottom">底对齐</string>
