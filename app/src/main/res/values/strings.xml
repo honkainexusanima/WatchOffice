@@ -8,7 +8,6 @@
     <string name="save">保存</string>
     <string name="open">打开</string>
     <string name="back">返回</string>
-    <string name="new_doc">新建</string>
     <string name="bold">B</string>
     <string name="italic">I</string>
     <string name="underline">U</string>
@@ -42,7 +41,6 @@
     <string name="file_name_hint">文件名</string>
     <string name="find_hint">输入查找内容</string>
     <string name="word_count">字数：%1$d</string>
-    <string name="find_hit">命中 %1$d 处</string>
     <string name="find_miss">未找到内容</string>
     <string name="merge_no_right">右侧无相邻单元格</string>
     <string name="merge_done">已合并</string>
@@ -100,7 +98,6 @@
     <string name="freeze_col">冻结列</string>
     <string name="cell_clear">清除格</string>
     <string name="cell_cleared">已清除当前单元格</string>
-    <string name="freeze_state">%1$s</string>
     <string name="slide_layout">版式</string>
     <string name="layout_title_body">标题+正文</string>
     <string name="layout_title_only">仅标题</string>
@@ -183,4 +180,12 @@
 
     <!-- v1.12.0 追加功能 -->
     <string name="title_u">标题下划线</string>
+
+    <!-- v1.42.0 追加功能：表格四向数据填充 -->
+    <string name="fill_down">向下填</string>
+    <string name="fill_up">向上填</string>
+    <string name="fill_right">向右填</string>
+    <string name="fill_left">向左填</string>
+    <string name="fill_done">已填充 %1$d 格</string>
+    <string name="fill_none">无内容可填充</string>
 </resources>
