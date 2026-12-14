@@ -44,6 +44,7 @@ class SlideActivity : Activity() {
         var titleSize: Int = 15,
         var bodyLine: Float = 1.0f,
         var titleI: Boolean = false,
+        var titleU: Boolean = false,
         var script: Int = 0,
         var hidden: Boolean = false,
         var shadow: Boolean = false
@@ -96,6 +97,10 @@ class SlideActivity : Activity() {
         findViewById<Button>(R.id.btnTitleSizeInc).setOnClickListener { deck[current].titleSize = (deck[current].titleSize + 1).coerceIn(12, 22); applyStyle() }
         findViewById<Button>(R.id.btnBodyLine).setOnClickListener { cycleBodyLine() }
         findViewById<Button>(R.id.btnTitleItalic).setOnClickListener { deck[current].titleI = !deck[current].titleI; applyStyle() }
+        findViewById<Button>(R.id.btnTitleUnderline).setOnClickListener {
+            deck[current].titleU = !deck[current].titleU
+            applyStyle()
+        }
         findViewById<Button>(R.id.btnScript).setOnClickListener { cycleScript() }
         findViewById<Button>(R.id.btnBullet).setOnClickListener { toggleBullet() }
         findViewById<Button>(R.id.btnNumber).setOnClickListener { toggleNumber() }
@@ -222,6 +227,7 @@ class SlideActivity : Activity() {
         }
         editTitle.typeface = Typeface.create("sans-serif", tStyle)
         editTitle.setTextSize(s.titleSize.toFloat())
+        editTitle.paint.isUnderlineText = s.titleU
         editTitle.setTextColor(try { Color.parseColor(s.titleColor) } catch (e: Exception) { Color.WHITE })
         val bgc = try { Color.parseColor(s.bg) } catch (e: Exception) { Color.parseColor("#1C2128") }
         editBody.setBackgroundColor(bgc)
@@ -248,7 +254,7 @@ class SlideActivity : Activity() {
 
     private fun copy() {
         val src = deck[current]
-        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.number, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.script, src.hidden, src.shadow))
+        deck.add(current + 1, Slide(src.title, src.body, src.b, src.i, src.u, src.strike, src.size, src.align, src.bg, src.layout, src.notes, src.textColor, src.titleColor, src.bullet, src.number, src.titleB, src.titleSize, src.bodyLine, src.titleI, src.titleU, src.script, src.hidden, src.shadow))
         current++
         render()
     }
@@ -408,6 +414,7 @@ class SlideActivity : Activity() {
                 put("titleSize", s.titleSize)
                 put("bodyLine", s.bodyLine.toDouble())
                 put("titleI", s.titleI)
+                put("titleU", s.titleU)
                 put("script", s.script)
                 put("hidden", s.hidden)
                 put("shadow", s.shadow)
@@ -452,6 +459,7 @@ class SlideActivity : Activity() {
                         o.optInt("titleSize", 15),
                         o.optDouble("bodyLine", 1.0).toFloat(),
                         o.optBoolean("titleI", false),
+                        o.optBoolean("titleU", false),
                         o.optInt("script", 0),
                         o.optBoolean("hidden", false),
                         o.optBoolean("shadow", false)
