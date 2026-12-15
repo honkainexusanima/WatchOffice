@@ -33,30 +33,24 @@
             android:textColor="@color/text_light"
             android:textSize="13sp"
             android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnOpen"
-            android:layout_width="44dp"
-            android:layout_height="36dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_panel"
-            android:text="@string/open"
-            android:textColor="@color/text_light"
-            android:textSize="11sp"
-            android:minHeight="0dp"
-            android:minWidth="0dp" />
-
-        <Button
-            android:id="@+id/btnSave"
-            android:layout_width="44dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_doc"
-            android:text="@string/save"
-            android:textColor="@color/text_light"
-            android:textSize="11sp"
-            android:minHeight="0dp"
-            android:minWidth="0dp" />
     </LinearLayout>
+
+    <!-- 页签栏 -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginBottom="6dp">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/tabFile" style="@style/CatBtn" android:text="@string/tab_file" />
+            <Button android:id="@+id/tabStart" style="@style/CatBtn" android:text="@string/tab_start" />
+            <Button android:id="@+id/tabInsert" style="@style/CatBtn" android:text="@string/tab_insert" />
+            <Button android:id="@+id/tabReview" style="@style/CatBtn" android:text="@string/tab_review" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <TextView
         android:id="@+id/txtCount"
@@ -79,7 +73,26 @@
         android:inputType="textMultiLine|textCapSentences"
         android:hint="输入文字内容" />
 
+    <!-- 文件 -->
     <HorizontalScrollView
+        android:id="@+id/tFile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginTop="6dp"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btnOpen" style="@style/ToolBtn" android:text="@string/open" />
+            <Button android:id="@+id/btnSave" style="@style/ToolBtn" android:text="@string/save" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- 开始 -->
+    <HorizontalScrollView
+        android:id="@+id/tStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scrollbars="none"
@@ -88,7 +101,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
-
             <Button android:id="@+id/btnBold" style="@style/ToolBtn" android:text="@string/bold" />
             <Button android:id="@+id/btnItalic" style="@style/ToolBtn" android:text="@string/italic" />
             <Button android:id="@+id/btnUnderline" style="@style/ToolBtn" android:text="@string/underline" />
@@ -102,25 +114,55 @@
             <Button android:id="@+id/btnIndentInc" style="@style/ToolBtn" android:text="@string/indent_inc" />
             <Button android:id="@+id/btnBullet" style="@style/ToolBtn" android:text="@string/bullet" />
             <Button android:id="@+id/btnNumber" style="@style/ToolBtn" android:text="@string/number" />
+            <Button android:id="@+id/btnColor" style="@style/ToolBtn" android:text="@string/text_color" />
+            <Button android:id="@+id/btnHighlight" style="@style/ToolBtn" android:text="@string/highlight" />
+            <Button android:id="@+id/btnULColor" style="@style/ToolBtn" android:text="@string/ul_color" />
+            <Button android:id="@+id/btnScale" style="@style/ToolBtn" android:text="@string/char_scale" />
+            <Button android:id="@+id/btnSpacing" style="@style/ToolBtn" android:text="@string/char_spacing" />
+            <Button android:id="@+id/btnShadow" style="@style/ToolBtn" android:text="@string/text_shadow" />
+            <Button android:id="@+id/btnClearFmt" style="@style/ToolBtn" android:text="@string/clear_fmt" />
+            <Button android:id="@+id/btnCopy" style="@style/ToolBtn" android:text="@string/copy" />
+            <Button android:id="@+id/btnCut" style="@style/ToolBtn" android:text="@string/cut" />
+            <Button android:id="@+id/btnPaste" style="@style/ToolBtn" android:text="@string/paste" />
+            <Button android:id="@+id/btnSelectAll" style="@style/ToolBtn" android:text="@string/select_all" />
+            <Button android:id="@+id/btnCleanText" style="@style/ToolBtn" android:text="@string/clean_text" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- 插入 -->
+    <HorizontalScrollView
+        android:id="@+id/tInsert"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginTop="6dp"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
             <Button android:id="@+id/btnSymbol" style="@style/ToolBtn" android:text="@string/symbol" />
             <Button android:id="@+id/btnDateTime" style="@style/ToolBtn" android:text="@string/date_time" />
-            <Button android:id="@+id/btnStats" style="@style/ToolBtn" android:text="@string/stats" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- 审阅 -->
+    <HorizontalScrollView
+        android:id="@+id/tReview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:layout_marginTop="6dp"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
             <Button android:id="@+id/btnUndo" style="@style/ToolBtn" android:text="@string/undo" />
             <Button android:id="@+id/btnRedo" style="@style/ToolBtn" android:text="@string/redo" />
             <Button android:id="@+id/btnFind" style="@style/ToolBtn" android:text="@string/find" />
             <Button android:id="@+id/btnReplace" style="@style/ToolBtn" android:text="@string/replace" />
-            <Button android:id="@+id/btnCopy" style="@style/ToolBtn" android:text="@string/copy" />
-            <Button android:id="@+id/btnCut" style="@style/ToolBtn" android:text="@string/cut" />
-            <Button android:id="@+id/btnPaste" style="@style/ToolBtn" android:text="@string/paste" />
-            <Button android:id="@+id/btnColor" style="@style/ToolBtn" android:text="@string/text_color" />
-            <Button android:id="@+id/btnHighlight" style="@style/ToolBtn" android:text="@string/highlight" />
-            <Button android:id="@+id/btnULColor" style="@style/ToolBtn" android:text="@string/ul_color" />
-            <Button android:id="@+id/btnSelectAll" style="@style/ToolBtn" android:text="@string/select_all" />
-            <Button android:id="@+id/btnClearFmt" style="@style/ToolBtn" android:text="@string/clear_fmt" />
-            <Button android:id="@+id/btnScale" style="@style/ToolBtn" android:text="@string/char_scale" />
-            <Button android:id="@+id/btnSpacing" style="@style/ToolBtn" android:text="@string/char_spacing" />
-            <Button android:id="@+id/btnShadow" style="@style/ToolBtn" android:text="@string/text_shadow" />
-            <Button android:id="@+id/btnCleanText" style="@style/ToolBtn" android:text="@string/clean_text" />
+            <Button android:id="@+id/btnStats" style="@style/ToolBtn" android:text="@string/stats" />
         </LinearLayout>
     </HorizontalScrollView>
 </LinearLayout>
