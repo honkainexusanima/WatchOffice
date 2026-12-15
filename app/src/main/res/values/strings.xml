@@ -211,4 +211,11 @@
     <string name="new_doc">新建文字</string>
     <string name="new_sheet">新建表格</string>
     <string name="new_slide">新建演示</string>
+
+    <!-- v1.49.0 编辑器页签 -->
+    <string name="tab_file">文件</string>
+    <string name="tab_start">开始</string>
+    <string name="tab_insert">插入</string>
+    <string name="tab_review">审阅</string>
+    <string name="tab_view">视图</string>
 </resources>
