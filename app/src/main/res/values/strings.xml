@@ -218,4 +218,19 @@
     <string name="tab_insert">插入</string>
     <string name="tab_review">审阅</string>
     <string name="tab_view">视图</string>
+
+    <!-- v1.50.0 编辑器二级分类 -->
+    <string name="grp_font">字体</string>
+    <string name="grp_para">段落</string>
+    <string name="grp_list">列表</string>
+    <string name="grp_clip">剪贴板</string>
+    <string name="grp_bodyfmt">正文格式</string>
+    <string name="grp_titlefmt">标题格式</string>
+    <string name="grp_arrange">整理</string>
+    <string name="grp_format">格式</string>
+    <string name="grp_filter">筛选</string>
+    <string name="grp_page">页面</string>
+    <string name="grp_style">版式</string>
+    <string name="grp_fill">填充</string>
+    <string name="grp_bg">背景</string>
 </resources>
