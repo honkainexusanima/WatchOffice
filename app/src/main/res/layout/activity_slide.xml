@@ -108,7 +108,7 @@
     <EditText
         android:id="@+id/editBody"
         android:layout_width="match_parent"
-        android:layout_height="100dp"
+        android:layout_height="80dp"
         android:background="@drawable/bg_panel"
         android:textColor="@color/text_light"
         android:textSize="13sp"
@@ -121,7 +121,7 @@
     <EditText
         android:id="@+id/editNotes"
         android:layout_width="match_parent"
-        android:layout_height="38dp"
+        android:layout_height="34dp"
         android:background="@drawable/bg_panel"
         android:textColor="@color/text_sub"
         android:textSize="11sp"
@@ -149,42 +149,61 @@
         </LinearLayout>
     </HorizontalScrollView>
 
-    <!-- 开始 -->
-    <HorizontalScrollView
+    <!-- 开始（二级分类） -->
+    <ScrollView
         android:id="@+id/tStart"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:scrollbars="none"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical"
         android:layout_marginTop="6dp">
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <Button android:id="@+id/btnBold" style="@style/ToolBtn" android:text="@string/bold" />
-            <Button android:id="@+id/btnItalic" style="@style/ToolBtn" android:text="@string/italic" />
-            <Button android:id="@+id/btnUnderline" style="@style/ToolBtn" android:text="@string/underline" />
-            <Button android:id="@+id/btnStrike" style="@style/ToolBtn" android:text="@string/strike" />
-            <Button android:id="@+id/btnSizeDec" style="@style/ToolBtn" android:text="@string/size_dec" />
-            <Button android:id="@+id/btnSizeInc" style="@style/ToolBtn" android:text="@string/size_inc" />
-            <Button android:id="@+id/btnAlign" style="@style/ToolBtn" android:text="@string/align" />
-            <Button android:id="@+id/btnColor" style="@style/ToolBtn" android:text="@string/text_color" />
-            <Button android:id="@+id/btnTitleColor" style="@style/ToolBtn" android:text="@string/title_color" />
-            <Button android:id="@+id/btnTitleBold" style="@style/ToolBtn" android:text="@string/title_bold" />
-            <Button android:id="@+id/btnTitleSizeDec" style="@style/ToolBtn" android:text="@string/title_size_dec" />
-            <Button android:id="@+id/btnTitleSizeInc" style="@style/ToolBtn" android:text="@string/title_size_inc" />
-            <Button android:id="@+id/btnBodyLine" style="@style/ToolBtn" android:text="@string/body_line" />
-            <Button android:id="@+id/btnTitleItalic" style="@style/ToolBtn" android:text="@string/title_italic" />
-            <Button android:id="@+id/btnTitleUnderline" style="@style/ToolBtn" android:text="@string/title_u" />
-            <Button android:id="@+id/btnScript" style="@style/ToolBtn" android:text="@string/script" />
-            <Button android:id="@+id/btnBullet" style="@style/ToolBtn" android:text="@string/bullet" />
-            <Button android:id="@+id/btnNumber" style="@style/ToolBtn" android:text="@string/number" />
-            <Button android:id="@+id/btnShadow" style="@style/ToolBtn" android:text="@string/text_shadow" />
-            <Button android:id="@+id/btnLayout" style="@style/ToolBtn" android:text="@string/slide_layout" />
-        </LinearLayout>
-    </HorizontalScrollView>
+            android:orientation="vertical">
 
-    <!-- 插入 -->
-    <HorizontalScrollView
+            <TextView style="@style/GroupTitle" android:text="@string/grp_bodyfmt" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/btnBold" style="@style/ToolBtn" android:text="@string/bold" />
+                    <Button android:id="@+id/btnItalic" style="@style/ToolBtn" android:text="@string/italic" />
+                    <Button android:id="@+id/btnUnderline" style="@style/ToolBtn" android:text="@string/underline" />
+                    <Button android:id="@+id/btnStrike" style="@style/ToolBtn" android:text="@string/strike" />
+                    <Button android:id="@+id/btnSizeDec" style="@style/ToolBtn" android:text="@string/size_dec" />
+                    <Button android:id="@+id/btnSizeInc" style="@style/ToolBtn" android:text="@string/size_inc" />
+                    <Button android:id="@+id/btnAlign" style="@style/ToolBtn" android:text="@string/align" />
+                    <Button android:id="@+id/btnColor" style="@style/ToolBtn" android:text="@string/text_color" />
+                    <Button android:id="@+id/btnBodyLine" style="@style/ToolBtn" android:text="@string/body_line" />
+                    <Button android:id="@+id/btnScript" style="@style/ToolBtn" android:text="@string/script" />
+                    <Button android:id="@+id/btnBullet" style="@style/ToolBtn" android:text="@string/bullet" />
+                    <Button android:id="@+id/btnNumber" style="@style/ToolBtn" android:text="@string/number" />
+                    <Button android:id="@+id/btnShadow" style="@style/ToolBtn" android:text="@string/text_shadow" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <TextView style="@style/GroupTitle" android:text="@string/grp_titlefmt" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/btnTitleColor" style="@style/ToolBtn" android:text="@string/title_color" />
+                    <Button android:id="@+id/btnTitleBold" style="@style/ToolBtn" android:text="@string/title_bold" />
+                    <Button android:id="@+id/btnTitleSizeDec" style="@style/ToolBtn" android:text="@string/title_size_dec" />
+                    <Button android:id="@+id/btnTitleSizeInc" style="@style/ToolBtn" android:text="@string/title_size_inc" />
+                    <Button android:id="@+id/btnTitleItalic" style="@style/ToolBtn" android:text="@string/title_italic" />
+                    <Button android:id="@+id/btnTitleUnderline" style="@style/ToolBtn" android:text="@string/title_u" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <TextView style="@style/GroupTitle" android:text="@string/grp_style" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/btnLayout" style="@style/ToolBtn" android:text="@string/slide_layout" />
+                </LinearLayout>
+            </HorizontalScrollView>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 插入（二级分类） -->
+    <ScrollView
         android:id="@+id/tInsert"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -192,17 +211,29 @@
         android:layout_marginTop="6dp"
         android:visibility="gone">
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <Button android:id="@+id/btnBg" style="@style/ToolBtn" android:text="@string/slide_bg" />
-            <Button android:id="@+id/btnBgAll" style="@style/ToolBtn" android:text="@string/bg_all" />
-            <Button android:id="@+id/btnAdd" style="@style/ToolBtn" android:text="@string/slide_add" />
-            <Button android:id="@+id/btnCopy" style="@style/ToolBtn" android:text="@string/slide_copy" />
-            <Button android:id="@+id/btnDel" style="@style/ToolBtn" android:text="@string/slide_del" />
-            <Button android:id="@+id/btnUp" style="@style/ToolBtn" android:text="@string/slide_up" />
-            <Button android:id="@+id/btnDown" style="@style/ToolBtn" android:text="@string/slide_down" />
-            <Button android:id="@+id/btnHide" style="@style/ToolBtn" android:text="@string/slide_hide" />
+            android:orientation="vertical">
+
+            <TextView style="@style/GroupTitle" android:text="@string/grp_bg" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/btnBg" style="@style/ToolBtn" android:text="@string/slide_bg" />
+                    <Button android:id="@+id/btnBgAll" style="@style/ToolBtn" android:text="@string/bg_all" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <TextView style="@style/GroupTitle" android:text="@string/grp_page" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/btnAdd" style="@style/ToolBtn" android:text="@string/slide_add" />
+                    <Button android:id="@+id/btnCopy" style="@style/ToolBtn" android:text="@string/slide_copy" />
+                    <Button android:id="@+id/btnDel" style="@style/ToolBtn" android:text="@string/slide_del" />
+                    <Button android:id="@+id/btnUp" style="@style/ToolBtn" android:text="@string/slide_up" />
+                    <Button android:id="@+id/btnDown" style="@style/ToolBtn" android:text="@string/slide_down" />
+                    <Button android:id="@+id/btnHide" style="@style/ToolBtn" android:text="@string/slide_hide" />
+                </LinearLayout>
+            </HorizontalScrollView>
         </LinearLayout>
-    </HorizontalScrollView>
+    </ScrollView>
 </LinearLayout>
