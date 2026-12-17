@@ -11,8 +11,8 @@ android {
         applicationId = "com.watchoffice.suite"
         minSdk = 21
         targetSdk = 33
-        versionCode = 53
-        versionName = "1.52.0"
+        versionCode = 54
+        versionName = "1.53.0"
         resConfigs "zh-rCN", "en"
     }
 
